@@ -97,10 +97,10 @@ public class RobotConstants {
         public static final double LAUNCHER_NEAR_RPM = 3500.0;
         public static final double LAUNCHER_FAR_RPM = 4000.0;
         public static final double LAUNCHER_VELOCITY_TOLERANCE_RPM = 100.0;
-        public static final double LAUNCHER_VELOCITY_P = 29.0;
+        public static final double LAUNCHER_VELOCITY_P = 69.5;
         public static final double LAUNCHER_VELOCITY_I = 0.0;
         public static final double LAUNCHER_VELOCITY_D = 0.0;
-        public static final double LAUNCHER_VELOCITY_F = 13.0;
+        public static final double LAUNCHER_VELOCITY_F = 12.36;
     }
 
     public static class TeleopPresets {
