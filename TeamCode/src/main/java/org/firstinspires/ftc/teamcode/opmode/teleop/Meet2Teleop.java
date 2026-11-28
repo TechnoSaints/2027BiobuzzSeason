@@ -35,6 +35,7 @@ public class Meet2Teleop extends LinearOpMode {
                         -gamepad1.left_stick_y,
                         -gamepad1.left_stick_x,
                         -gamepad1.right_stick_x);
+                bot.setTurretAimPosition(0.22);
 
                 if (gamepad1.crossWasPressed()) {
                     bot.runIntakeFeederForward(1.0);

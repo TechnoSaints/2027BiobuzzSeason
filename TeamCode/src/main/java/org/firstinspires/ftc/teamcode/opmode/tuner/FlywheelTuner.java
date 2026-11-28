@@ -7,7 +7,7 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
-@TeleOp
+@TeleOp(name = "Flywheel Tuner", group = "Tuner")
 public class FlywheelTuner extends OpMode{
 
     public DcMotorEx flywheel;
@@ -24,7 +24,7 @@ public class FlywheelTuner extends OpMode{
 
     @Override
     public void init() {
-        flywheel = hardwareMap.get(DcMotorEx.class, "turretFlywheel");
+        flywheel = hardwareMap.get(DcMotorEx.class, "turretLauncher");
         flywheel.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         flywheel.setDirection(DcMotorSimple.Direction.FORWARD);
 
