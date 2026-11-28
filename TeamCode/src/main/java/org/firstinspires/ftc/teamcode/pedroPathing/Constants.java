@@ -19,7 +19,7 @@ public class Constants {
     public static double maxAutoPower = RobotConstants.Drivetrain.maxAutoPower;
 
     public static FollowerConstants followerConstants = new FollowerConstants()
-            .mass(5)
+            .mass( 25.5)
             .forwardZeroPowerAcceleration(-105)
             .lateralZeroPowerAcceleration(-63)
             .useSecondaryTranslationalPIDF(false)

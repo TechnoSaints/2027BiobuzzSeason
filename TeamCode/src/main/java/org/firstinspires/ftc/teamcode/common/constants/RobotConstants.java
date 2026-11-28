@@ -55,7 +55,7 @@ public class RobotConstants {
         public static final String MOTOR_NAME = "feeder";
         public static final DcMotorSimple.Direction MOTOR_DIRECTION =
                 DcMotorSimple.Direction.REVERSE;
-        public static final double MOTOR_RATED_RPM = 435.0;
+        public static final double MOTOR_RATED_RPM = 1150.0;
     }
 
     public static class Feeder {
@@ -88,10 +88,10 @@ public class RobotConstants {
         public static final double KICKER_RATED_RPM = 1620.0;
         public static final double AIM_FORWARD_POSITION = 0.5;
         public static final double AIM_SERVO_RANGE_DEGREES = 355.0;
-        public static final double LAUNCHER_VELOCITY_P = 56.4;
-        public static final double LAUNCHER_VELOCITY_I = 3.0;
-        public static final double LAUNCHER_VELOCITY_D = 4.0;
-        public static final double LAUNCHER_VELOCITY_F = 13.47;
+        public static final double LAUNCHER_VELOCITY_P = 1.2;
+        public static final double LAUNCHER_VELOCITY_I = 0.0;
+        public static final double LAUNCHER_VELOCITY_D = 0.0;
+        public static final double LAUNCHER_VELOCITY_F = 12.0;
     }
 
 }
