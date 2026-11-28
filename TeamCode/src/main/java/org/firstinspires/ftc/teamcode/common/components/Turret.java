@@ -49,22 +49,21 @@ public class Turret extends Component {
         if (!Double.isFinite(rpm)) {
             throw new IllegalArgumentException("Launcher speed must be finite.");
         }
-        double maxRpm = getMaxLauncherRpm();
+        double maxRpm = RobotConstants.TurretConstants.LAUNCHER_RATED_RPM;
         double clippedRpm = Range.clip(rpm, -maxRpm, maxRpm);
         double ticksPerSecond = clippedRpm
-                * launcherMotor.getMotorType().getTicksPerRev() / 60.0;
+                * RobotConstants.TurretConstants.LAUNCHER_ENCODER_TICKS_PER_REV / 60.0;
         launcherMotor.setVelocity(ticksPerSecond);
     }
 
     /** Returns the measured launcher speed in RPM. */
     public double getLauncherRpm() {
         return launcherMotor.getVelocity()
-                * 60.0 / launcherMotor.getMotorType().getTicksPerRev();
+                * 60.0 / RobotConstants.TurretConstants.LAUNCHER_ENCODER_TICKS_PER_REV;
     }
 
     public double getMaxLauncherRpm() {
-        return launcherMotor.getMotorType().getAchieveableMaxTicksPerSecond()
-                * 60.0 / launcherMotor.getMotorType().getTicksPerRev();
+        return RobotConstants.TurretConstants.LAUNCHER_RATED_RPM;
     }
 
     public void stopLauncher() {

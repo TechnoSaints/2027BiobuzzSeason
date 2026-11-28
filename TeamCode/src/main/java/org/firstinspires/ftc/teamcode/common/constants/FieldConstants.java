@@ -1,6 +1,6 @@
 package org.firstinspires.ftc.teamcode.common.constants;
 
-import com.pedropathing.geometry.Pose;
+import com.pedropathing.math.Pose;
 
 public class FieldConstants {
     public static Pose startPose = new Pose(11.5, 16, Math.toRadians(270));

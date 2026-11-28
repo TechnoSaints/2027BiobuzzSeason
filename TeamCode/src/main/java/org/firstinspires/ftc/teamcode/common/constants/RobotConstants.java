@@ -86,6 +86,7 @@ public class RobotConstants {
                 DcMotorSimple.Direction.FORWARD;
         public static final double LAUNCHER_RATED_RPM = 6000.0;
         public static final double KICKER_RATED_RPM = 1620.0;
+        public static final double LAUNCHER_ENCODER_TICKS_PER_REV = 28.0;
         public static final double AIM_FORWARD_POSITION = 0.5;
         public static final double AIM_SERVO_RANGE_DEGREES = 355.0;
         public static final double LAUNCHER_VELOCITY_P = 46.902;

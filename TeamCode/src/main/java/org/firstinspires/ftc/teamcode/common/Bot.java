@@ -1,8 +1,8 @@
 package org.firstinspires.ftc.teamcode.common;
 
 import com.pedropathing.follower.Follower;
-import com.pedropathing.geometry.Pose;
-import com.pedropathing.paths.PathChain;
+import com.pedropathing.math.Pose;
+import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
@@ -52,7 +52,7 @@ public class Bot extends Component {
         kickerSensor = opMode.hardwareMap.get(DistanceSensor.class, "kickerSensor");
         */
         follower = Constants.createFollower(opMode.hardwareMap);
-        follower.setStartingPose(FieldConstants.startPose);
+        follower.setPose(FieldConstants.startPose);
     }
 
     public Alliance getAlliance() {
@@ -140,23 +140,25 @@ public class Bot extends Component {
     */
 
     public void startTeleopDrive() {
-        follower.startTeleopDrive();
+        follower.manual(0.0, 0.0, 0.0);
     }
 
     public void setDrivePowers(double forward, double strafe, double turn) {
-        follower.setTeleOpDrive(forward, strafe, turn, true);
+        follower.manual(forward, strafe, turn);
     }
 
-    public void followPath(PathChain path, double maxPower, boolean holdEnd) {
-        follower.followPath(path, maxPower, holdEnd);
+    public void followPath(Path path, boolean holdEnd) {
+        follower.holdEnd.set(holdEnd);
+        follower.follow(path);
     }
 
     public Pose getPose() {
-        return follower.getPose();
+        return follower.pose();
     }
 
     public void stopDrive() {
-        follower.setTeleOpDrive(0.0, 0.0, 0.0, true);
+        follower.stop();
+        follower.update();
     }
 
     @Override
