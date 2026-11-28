@@ -13,8 +13,8 @@ public class Meet2Teleop extends LinearOpMode {
     @Override
     public void runOpMode() {
         Bot bot = new Bot(this, telemetry, Bot.Alliance.BLUE);
-        double maxVelocity = bot.getMaxLauncherVelocity();
-        double targetVelocity = 0.0;
+        double maxLauncherRpm = bot.getMaxLauncherRpm();
+        double targetLauncherRpm = 0.0;
 
         telemetry.addLine("Meet2Teleop initialized");
         telemetry.addLine("Left stick: drive | Right stick X: turn");
@@ -53,18 +53,19 @@ public class Meet2Teleop extends LinearOpMode {
                 }
 
                 if (gamepad1.rightBumperWasPressed()) {
-                    targetVelocity = Math.min(
-                            maxVelocity, targetVelocity + maxVelocity * FLYWHEEL_STEP);
+                    targetLauncherRpm = Math.min(
+                            maxLauncherRpm,
+                            targetLauncherRpm + maxLauncherRpm * FLYWHEEL_STEP);
                 } else if (gamepad1.leftBumperWasPressed()) {
-                    targetVelocity = Math.max(
-                            0.0, targetVelocity - maxVelocity * FLYWHEEL_STEP);
+                    targetLauncherRpm = Math.max(
+                            0.0, targetLauncherRpm - maxLauncherRpm * FLYWHEEL_STEP);
                 }
-                bot.setLauncherVelocity(targetVelocity);
+                bot.setLauncherRpm(targetLauncherRpm);
                 bot.update();
 
-                telemetry.addData("Flywheel Target", "%.0f ticks/s", targetVelocity);
+                telemetry.addData("Flywheel Target", "%.0f RPM", targetLauncherRpm);
                 telemetry.addData(
-                        "Flywheel Current", "%.0f ticks/s", bot.getLauncherVelocity());
+                        "Flywheel Current", "%.0f RPM", bot.getLauncherRpm());
                 telemetry.update();
             }
         } finally {

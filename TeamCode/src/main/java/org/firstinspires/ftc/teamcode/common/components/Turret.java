@@ -44,17 +44,27 @@ public class Turret extends Component {
         launcherMotor.setPower(Range.clip(power, -1.0, 1.0));
     }
 
-    /** Sets launcher velocity in the motor encoder's ticks per second. */
-    public void setLauncherVelocity(double ticksPerSecond) {
+    /** Sets the launcher target speed in RPM. */
+    public void setLauncherRpm(double rpm) {
+        if (!Double.isFinite(rpm)) {
+            throw new IllegalArgumentException("Launcher speed must be finite.");
+        }
+        double maxRpm = getMaxLauncherRpm();
+        double clippedRpm = Range.clip(rpm, -maxRpm, maxRpm);
+        double ticksPerSecond = clippedRpm
+                * launcherMotor.getMotorType().getTicksPerRev() / 60.0;
         launcherMotor.setVelocity(ticksPerSecond);
     }
 
-    public double getLauncherVelocity() {
-        return launcherMotor.getVelocity();
+    /** Returns the measured launcher speed in RPM. */
+    public double getLauncherRpm() {
+        return launcherMotor.getVelocity()
+                * 60.0 / launcherMotor.getMotorType().getTicksPerRev();
     }
 
-    public double getMaxLauncherVelocity() {
-        return launcherMotor.getMotorType().getAchieveableMaxTicksPerSecond();
+    public double getMaxLauncherRpm() {
+        return launcherMotor.getMotorType().getAchieveableMaxTicksPerSecond()
+                * 60.0 / launcherMotor.getMotorType().getTicksPerRev();
     }
 
     public void stopLauncher() {

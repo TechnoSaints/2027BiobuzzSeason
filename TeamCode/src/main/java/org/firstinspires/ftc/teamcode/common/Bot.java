@@ -93,16 +93,16 @@ public class Bot extends Component {
         turret.setLauncherPower(power);
     }
 
-    public void setLauncherVelocity(double ticksPerSecond) {
-        turret.setLauncherVelocity(ticksPerSecond);
+    public void setLauncherRpm(double rpm) {
+        turret.setLauncherRpm(rpm);
     }
 
-    public double getLauncherVelocity() {
-        return turret.getLauncherVelocity();
+    public double getLauncherRpm() {
+        return turret.getLauncherRpm();
     }
 
-    public double getMaxLauncherVelocity() {
-        return turret.getMaxLauncherVelocity();
+    public double getMaxLauncherRpm() {
+        return turret.getMaxLauncherRpm();
     }
 
     public void stopLauncher() {
