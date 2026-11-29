@@ -94,7 +94,7 @@ public class RobotConstants {
         public static final double LAUNCHER_FAR_DISTANCE_INCHES = 72;
         public static final double LAUNCHER_NEAR_RPM = 3750.0;
         public static final double LAUNCHER_FAR_RPM = 4500.0;
-        public static final double LAUNCHER_VELOCITY_P = 46.902;
+        public static final double LAUNCHER_VELOCITY_P = 235.80;
         public static final double LAUNCHER_VELOCITY_I = 0.0;
         public static final double LAUNCHER_VELOCITY_D = 0.0;
         public static final double LAUNCHER_VELOCITY_F = 12.348;
