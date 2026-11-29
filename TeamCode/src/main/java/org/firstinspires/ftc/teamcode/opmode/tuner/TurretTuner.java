@@ -22,13 +22,13 @@ public class TurretTuner extends LinearOpMode {
 
         flywheel.setDirection(RobotConstants.TurretConstants.LAUNCHER_MOTOR_DIRECTION);
         flywheel.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        aimServo.setPosition(0.5);
+        aimServo.setPosition(RobotConstants.TurretConstants.AIM_FORWARD_POSITION);
 
         telemetry.addLine("Turret Test initialized");
         telemetry.addLine("A/B: increase/decrease flywheel velocity");
         telemetry.addLine("Left/Right Bumper: select velocity step");
         telemetry.addLine("X/Y: adjust turret heading by -/+ 0.5 degree");
-        telemetry.addLine("0.5 servo position is 0 degrees");
+        telemetry.addLine("Forward servo position is 0.22");
         telemetry.update();
 
         waitForStart();
@@ -37,7 +37,7 @@ public class TurretTuner extends LinearOpMode {
         }
 
         double targetVelocity = 0.0;
-        double servoPosition = 0.5;
+        double servoPosition = RobotConstants.TurretConstants.AIM_FORWARD_POSITION;
         int velocityStepIndex = 0;
         double maxTicksPerSecond =
                 flywheel.getMotorType().getAchieveableMaxTicksPerSecond();
@@ -74,7 +74,8 @@ public class TurretTuner extends LinearOpMode {
                 flywheel.setVelocity(targetVelocity);
                 aimServo.setPosition(servoPosition);
 
-                double headingDegrees = (servoPosition - 0.5)
+                double headingDegrees = (servoPosition
+                        - RobotConstants.TurretConstants.AIM_FORWARD_POSITION)
                         * RobotConstants.TurretConstants.AIM_SERVO_RANGE_DEGREES;
                 telemetry.addData("Target Flywheel Velocity", "%.1f ticks/s", targetVelocity);
                 telemetry.addData(

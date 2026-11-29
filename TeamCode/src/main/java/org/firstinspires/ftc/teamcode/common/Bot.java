@@ -29,10 +29,6 @@ public class Bot extends Component {
     private final Turret turret;
     private final Follower follower;
     private boolean autoAimEnabled;
-    /*
-    private final DistanceSensor intakeSensor;
-    private final DistanceSensor kickerSensor;
-    */
 
     public Bot(OpMode opMode, Telemetry telemetry, Alliance alliance) {
         super(telemetry);

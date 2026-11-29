@@ -88,7 +88,7 @@ public class RobotConstants {
         public static final double KICKER_RATED_RPM = 1620.0;
         public static final double KICKER_POWER_PROPORTION = 0.4;
         public static final double LAUNCHER_ENCODER_TICKS_PER_REV = 28.0;
-        public static final double AIM_FORWARD_POSITION = 0.5;
+        public static final double AIM_FORWARD_POSITION = 0.22;
         public static final double AIM_SERVO_RANGE_DEGREES = 355.0;
         public static final double LAUNCHER_NEAR_DISTANCE_INCHES = 24.0;
         public static final double LAUNCHER_FAR_DISTANCE_INCHES = 72;
