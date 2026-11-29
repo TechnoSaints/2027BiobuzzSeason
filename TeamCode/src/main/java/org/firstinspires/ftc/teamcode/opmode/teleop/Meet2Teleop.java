@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.opmode.teleop;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.common.Bot;
+import org.firstinspires.ftc.teamcode.common.constants.FieldConstants;
 import org.firstinspires.ftc.teamcode.opmode.AllianceSelectableLinearOpMode;
 
 @TeleOp(name = "Meet2Teleop", group = "TeleOp")
@@ -16,7 +17,7 @@ public class Meet2Teleop extends AllianceSelectableLinearOpMode {
         if (isStopRequested()) {
             return;
         }
-        Bot bot = new Bot(this, telemetry, alliance);
+        Bot bot = new Bot(this, telemetry, alliance, FieldConstants.teleopStartPose);
         double maxLauncherRpm = bot.getMaxLauncherRpm();
         double targetLauncherRpm = 0.0;
 

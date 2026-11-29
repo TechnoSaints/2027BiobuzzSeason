@@ -30,13 +30,16 @@ public class Bot extends Component {
     private final Follower follower;
     private boolean autoAimEnabled;
 
-    public Bot(OpMode opMode, Telemetry telemetry, Alliance alliance) {
+    public Bot(OpMode opMode, Telemetry telemetry, Alliance alliance, Pose initialPose) {
         super(telemetry);
         if (opMode == null) {
             throw new IllegalArgumentException("OpMode must be provided.");
         }
         if (alliance == null) {
             throw new IllegalArgumentException("Alliance must be RED or BLUE.");
+        }
+        if (initialPose == null) {
+            throw new IllegalArgumentException("Initial pose must be provided.");
         }
 
         this.alliance = alliance;
@@ -50,7 +53,7 @@ public class Bot extends Component {
         kickerSensor = opMode.hardwareMap.get(DistanceSensor.class, "kickerSensor");
         */
         follower = Constants.create(opMode.hardwareMap);
-        follower.setPose(FieldConstants.startPose);
+        follower.setPose(initialPose);
     }
 
     public Alliance getAlliance() {

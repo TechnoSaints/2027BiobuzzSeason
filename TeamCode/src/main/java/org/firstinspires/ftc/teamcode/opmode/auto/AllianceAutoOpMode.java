@@ -4,6 +4,7 @@ import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.teamcode.common.Bot;
+import org.firstinspires.ftc.teamcode.common.constants.FieldConstants;
 import org.firstinspires.ftc.teamcode.opmode.AllianceSelectableLinearOpMode;
 
 /** Shared alliance selection, robot setup, and odometry-based motion helpers for autonomous modes. */
@@ -25,7 +26,7 @@ public abstract class AllianceAutoOpMode extends AllianceSelectableLinearOpMode 
             return false;
         }
 
-        bot = new Bot(this, telemetry, alliance);
+        bot = new Bot(this, telemetry, alliance, FieldConstants.autoStartPose);
         bot.enableAutoAim();
         waitForStart();
         if (isStopRequested()) {

@@ -3,7 +3,8 @@ package org.firstinspires.ftc.teamcode.common.constants;
 import com.pedropathing.math.Pose;
 
 public class FieldConstants {
-    public static Pose startPose = new Pose(11.5, 16, Math.toRadians(270));
+    public static Pose autoStartPose = new Pose(11.5, 16, Math.toRadians(270));
+    public static Pose teleopStartPose = new Pose(75, 8, Math.toRadians(90));
     public static Pose cornerIntakePose = new Pose(11.5,11,Math.toRadians(270));
     public static Pose sideFlowerSetupPose = new Pose(30, 37 , Math.toRadians(180));
     public static Pose sideFlowerPickupPose = new Pose(22,38,Math.toRadians(180));

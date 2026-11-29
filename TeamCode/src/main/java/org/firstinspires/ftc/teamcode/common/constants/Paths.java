@@ -22,7 +22,7 @@ public class Paths {
     public static Path cornerIntakeToTeamSetup;
 
     public static void buildPaths() {
-        startToCornerIntake = buildLine(FieldConstants.startPose, FieldConstants.cornerIntakePose);
+        startToCornerIntake = buildLine(FieldConstants.autoStartPose, FieldConstants.cornerIntakePose);
         cornerIntakeToSideFlowerSetup = buildLine(FieldConstants.cornerIntakePose, FieldConstants.sideFlowerSetupPose);
         sideFlowerSetupToSideFlowerPickup = buildLine(FieldConstants.sideFlowerSetupPose, FieldConstants.sideFlowerPickupPose);
         sideFlowerPickupToFarFlowerSetup = new AtomicPath(new BezierCurve(
