@@ -4,6 +4,7 @@ import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.common.components.Component;
@@ -27,6 +28,7 @@ public class Bot extends Component {
     */
     private final Turret turret;
     private final Follower follower;
+    private boolean autoAimEnabled;
     /*
     private final DistanceSensor intakeSensor;
     private final DistanceSensor kickerSensor;
@@ -71,24 +73,6 @@ public class Bot extends Component {
         intakeFeeder.stop();
     }
 
-    /*
-    public void setFlowerBarPosition(double position) {
-        flowerBar.setPosition(position);
-    }
-
-    public void raiseFlowerBar() {
-        flowerBar.setPosition(RobotConstants.Intake.FLOWER_STORE_POSITION);
-    }
-
-    public void lowerFlowerBar() {
-        flowerBar.setPosition(RobotConstants.Intake.FLOWER_INTAKE_POSITION);
-    }
-
-    public double getFlowerBarPosition() {
-        return flowerBar.getPosition();
-    }
-    */
-
     public void setLauncherPower(double power) {
         turret.setLauncherPower(power);
     }
@@ -127,6 +111,18 @@ public class Bot extends Component {
 
     public double getTurretAimPosition() {
         return turret.getAimPosition();
+    }
+
+    public void enableAutoAim() {
+        autoAimEnabled = true;
+    }
+
+    public void disableAutoAim() {
+        autoAimEnabled = false;
+    }
+
+    public boolean isAutoAimEnabled() {
+        return autoAimEnabled;
     }
 
     /*
@@ -169,5 +165,45 @@ public class Bot extends Component {
     @Override
     public void update() {
         follower.update();
+        if (autoAimEnabled) {
+            updateTurretAutoAim();
+        }
+    }
+
+    private void updateTurretAutoAim() {
+        Pose robotPose = follower.pose();
+        Pose audienceCell = alliance == Alliance.BLUE
+                ? FieldConstants.blueAudienceCellPose
+                : FieldConstants.redAudienceCellPose;
+        Pose oppositeAudienceCell = alliance == Alliance.BLUE
+                ? FieldConstants.blueOppositeAudienceCellPose
+                : FieldConstants.redOppositeAudienceCellPose;
+        Pose targetCell = robotPose.distance(audienceCell) <= robotPose.distance(oppositeAudienceCell)
+                ? audienceCell
+                : oppositeAudienceCell;
+
+        double targetBearing = Math.atan2(
+                targetCell.y() - robotPose.y(),
+                targetCell.x() - robotPose.x());
+        double relativeBearing = Math.atan2(
+                Math.sin(targetBearing - robotPose.heading()),
+                Math.cos(targetBearing - robotPose.heading()));
+        double servoPosition = RobotConstants.TurretConstants.AIM_FORWARD_POSITION
+                + Math.toDegrees(relativeBearing)
+                / RobotConstants.TurretConstants.AIM_SERVO_RANGE_DEGREES;
+        turret.setAimPosition(servoPosition);
+
+        double targetDistance = robotPose.distance(targetCell);
+        double distanceFraction = Range.clip(
+                (targetDistance - RobotConstants.TurretConstants.LAUNCHER_NEAR_DISTANCE_INCHES)
+                        / (RobotConstants.TurretConstants.LAUNCHER_FAR_DISTANCE_INCHES
+                        - RobotConstants.TurretConstants.LAUNCHER_NEAR_DISTANCE_INCHES),
+                0.0,
+                1.0);
+        double targetLauncherRpm = RobotConstants.TurretConstants.LAUNCHER_NEAR_RPM
+                + distanceFraction
+                * (RobotConstants.TurretConstants.LAUNCHER_FAR_RPM
+                - RobotConstants.TurretConstants.LAUNCHER_NEAR_RPM);
+        turret.setLauncherRpm(targetLauncherRpm);
     }
 }

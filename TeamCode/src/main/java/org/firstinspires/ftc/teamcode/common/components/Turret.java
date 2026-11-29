@@ -70,14 +70,14 @@ public class Turret extends Component {
         launcherMotor.setPower(0.0);
     }
 
-    /** Runs the kicker wheel at full power to feed balls into the launcher. */
+    /** Runs the kicker wheel at 40% power to feed balls into the launcher. */
     public void runKickerForward() {
-        kickerMotor.setPower(-1.0);
+        kickerMotor.setPower(RobotConstants.TurretConstants.KICKER_POWER_PROPORTION);
     }
 
-    /** Runs the kicker wheel at full power in reverse. */
+    /** Runs the kicker wheel at 40% power in reverse. */
     public void runKickerReverse() {
-        kickerMotor.setPower(1.0);
+        kickerMotor.setPower(-RobotConstants.TurretConstants.KICKER_POWER_PROPORTION);
     }
 
     /** Stops the kicker wheel. */
