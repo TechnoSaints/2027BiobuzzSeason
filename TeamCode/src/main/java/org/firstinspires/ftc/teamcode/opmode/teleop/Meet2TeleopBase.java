@@ -1,19 +1,19 @@
 package org.firstinspires.ftc.teamcode.opmode.teleop;
 
-import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.common.Bot;
 import org.firstinspires.ftc.teamcode.common.constants.FieldConstants;
-import org.firstinspires.ftc.teamcode.opmode.AllianceSelectableLinearOpMode;
 
-@TeleOp(name = "Meet2Teleop", group = "TeleOp")
-public class Meet2Teleop extends AllianceSelectableLinearOpMode {
+public abstract class Meet2TeleopBase extends LinearOpMode {
     private static final double FLYWHEEL_STEP = 0.05;
     private static final double TRIGGER_THRESHOLD = 0.25;
 
+    protected abstract Bot.Alliance getAlliance();
+
     @Override
     public void runOpMode() {
-        Bot.Alliance alliance = selectAlliance();
+        Bot.Alliance alliance = getAlliance();
         if (isStopRequested()) {
             return;
         }

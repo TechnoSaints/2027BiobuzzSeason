@@ -1,12 +1,10 @@
 package org.firstinspires.ftc.teamcode.opmode.auto;
 
 import com.pedropathing.math.Pose;
-import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
 import org.firstinspires.ftc.teamcode.common.Bot;
 
-@Autonomous(name = "TwoTip", group = "Auto")
-public class TwoTip extends AllianceAutoOpMode {
+public abstract class TwoTipBase extends AllianceAutoOpMode {
     private static final double SIDE_WALL_DISTANCE_INCHES = 24.0;
     private static final double FORWARD_DISTANCE_INCHES = 48.0;
     private static final double CENTER_DISTANCE_INCHES = 24.0;

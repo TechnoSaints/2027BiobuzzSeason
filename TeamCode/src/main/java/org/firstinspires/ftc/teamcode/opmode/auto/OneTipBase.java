@@ -1,10 +1,8 @@
 package org.firstinspires.ftc.teamcode.opmode.auto;
 
 import com.pedropathing.math.Pose;
-import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
-@Autonomous(name = "OneTip", group = "Auto")
-public class OneTip extends AllianceAutoOpMode {
+public abstract class OneTipBase extends AllianceAutoOpMode {
     private static final double MOVE_DISTANCE_INCHES = 6.0;
     private static final long SHOOT_DURATION_NANOS = 2_000_000_000L;
 

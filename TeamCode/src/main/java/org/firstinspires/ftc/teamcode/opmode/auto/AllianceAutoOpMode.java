@@ -1,14 +1,14 @@
 package org.firstinspires.ftc.teamcode.opmode.auto;
 
 import com.pedropathing.math.Pose;
+import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.teamcode.common.Bot;
 import org.firstinspires.ftc.teamcode.common.constants.FieldConstants;
-import org.firstinspires.ftc.teamcode.opmode.AllianceSelectableLinearOpMode;
 
-/** Shared alliance selection, robot setup, and odometry-based motion helpers for autonomous modes. */
-public abstract class AllianceAutoOpMode extends AllianceSelectableLinearOpMode {
+/** Shared robot setup and odometry-based motion helpers for autonomous modes. */
+public abstract class AllianceAutoOpMode extends LinearOpMode {
     protected static final double POSITION_TOLERANCE_INCHES = 0.5;
 
     private static final double FIELD_SIZE_INCHES = 144.0;
@@ -20,12 +20,13 @@ public abstract class AllianceAutoOpMode extends AllianceSelectableLinearOpMode 
     protected Bot bot;
     protected Bot.Alliance alliance;
 
+    protected abstract Bot.Alliance getAlliance();
+
     protected final boolean initializeAuto() {
-        alliance = selectAlliance();
         if (isStopRequested()) {
             return false;
         }
-
+        alliance = getAlliance();
         bot = new Bot(this, telemetry, alliance, FieldConstants.autoStartPose);
         bot.enableAutoAim();
         waitForStart();
