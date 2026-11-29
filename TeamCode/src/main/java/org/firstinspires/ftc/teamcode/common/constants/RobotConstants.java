@@ -89,7 +89,7 @@ public class RobotConstants {
         public static final double LAUNCHER_ENCODER_TICKS_PER_REV = 28.0;
         public static final double AIM_FORWARD_POSITION = 0.5;
         public static final double AIM_SERVO_RANGE_DEGREES = 355.0;
-        public static final double LAUNCHER_VELOCITY_P = 46.902;
+        public static final double LAUNCHER_VELOCITY_P = 235.80;
         public static final double LAUNCHER_VELOCITY_I = 0.0;
         public static final double LAUNCHER_VELOCITY_D = 0.0;
         public static final double LAUNCHER_VELOCITY_F = 12.348;
