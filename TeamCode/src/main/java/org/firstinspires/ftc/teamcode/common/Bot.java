@@ -10,8 +10,7 @@ import org.firstinspires.ftc.teamcode.common.components.Component;
 import org.firstinspires.ftc.teamcode.common.components.IntakeFeeder;
 import org.firstinspires.ftc.teamcode.common.components.Turret;
 import org.firstinspires.ftc.teamcode.common.constants.FieldConstants;
-import org.firstinspires.ftc.teamcode.common.constants.RobotConstants;
-import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
+import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 /** Robot systems shared by the red and blue alliance configurations. */
 public class Bot extends Component {
@@ -51,7 +50,7 @@ public class Bot extends Component {
         intakeSensor = opMode.hardwareMap.get(DistanceSensor.class, "intakeSensor");
         kickerSensor = opMode.hardwareMap.get(DistanceSensor.class, "kickerSensor");
         */
-        follower = Constants.createFollower(opMode.hardwareMap);
+        follower = Constants.create(opMode.hardwareMap);
         follower.setPose(FieldConstants.startPose);
     }
 
@@ -170,4 +169,6 @@ public class Bot extends Component {
     public void update() {
         follower.update();
     }
+
+
 }

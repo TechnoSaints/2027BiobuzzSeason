@@ -5,7 +5,7 @@ import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
-import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
+import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 @TeleOp(name = "Pedro Drivetrain Test", group = "Test")
 public class PedroDrivetrainTest extends OpMode {
@@ -13,7 +13,7 @@ public class PedroDrivetrainTest extends OpMode {
 
     @Override
     public void init() {
-        follower = Constants.createFollower(hardwareMap);
+        follower = Constants.create(hardwareMap);
         follower.setPose(new Pose(0.0, 0.0, 0.0));
         telemetry.addLine("Pedro drivetrain test initialized");
         telemetry.addLine("Left stick: drive | Right stick X: turn");
