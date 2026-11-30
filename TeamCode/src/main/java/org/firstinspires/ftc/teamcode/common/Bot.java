@@ -136,7 +136,8 @@ public class Bot extends Component {
             return false;
         }
         return Math.abs(turret.getLauncherRpm() - targetLauncherRpm)
-                <= RobotConstants.TurretConstants.KICKER_VELOCITY_TOLERANCE_RPM;
+                <= targetLauncherRpm
+                * RobotConstants.TurretConstants.FLYWHEEL_VELOCITY_TOLERANCE_PERCENT;
     }
 
     public void setTurretAimPosition(double position) {

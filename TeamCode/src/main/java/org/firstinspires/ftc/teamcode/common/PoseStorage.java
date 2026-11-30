@@ -25,8 +25,8 @@ public final class PoseStorage {
         SharedPreferences preferences =
                 context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE);
         return preferences.contains(X_KEY)
-                || preferences.contains(Y_KEY)
-                || preferences.contains(HEADING_KEY);
+                && preferences.contains(Y_KEY)
+                && preferences.contains(HEADING_KEY);
     }
 
     public static Pose load(Context context, Pose fallback) {

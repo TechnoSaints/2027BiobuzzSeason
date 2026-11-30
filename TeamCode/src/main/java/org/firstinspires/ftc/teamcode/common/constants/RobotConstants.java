@@ -97,8 +97,8 @@ public class RobotConstants {
         public static final DcMotorSimple.Direction KICKER_MOTOR_DIRECTION =
                 DcMotorSimple.Direction.REVERSE;
         public static final double LAUNCHER_RATED_RPM = 6000.0;
-        public static final double KICKER_RATED_RPM = 1620.0;
-        public static final double KICKER_POWER_PROPORTION = 0.4;
+        public static final double KICKER_RATED_RPM = 1150.0;
+        public static final double KICKER_POWER_PROPORTION = 0.6;
         public static final double LAUNCHER_ENCODER_TICKS_PER_REV = 28.0;
         public static final double AIM_FORWARD_POSITION = 0.22;
         public static final double AIM_SERVO_RANGE_DEGREES = 355.0;
@@ -108,7 +108,7 @@ public class RobotConstants {
         public static final double LAUNCHER_FAR_DISTANCE_INCHES = 72;
         public static final double LAUNCHER_NEAR_RPM = 3750.0;
         public static final double LAUNCHER_FAR_RPM = 4500.0;
-        public static final double KICKER_VELOCITY_TOLERANCE_RPM = 200.0;
+        public static final double FLYWHEEL_VELOCITY_TOLERANCE_PERCENT = 0.05;
         public static final double LAUNCHER_VELOCITY_P = 235.80;
         public static final double LAUNCHER_VELOCITY_I = 0.0;
         public static final double LAUNCHER_VELOCITY_D = 0.0;

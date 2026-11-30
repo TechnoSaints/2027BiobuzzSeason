@@ -28,13 +28,7 @@ public abstract class Meet2TeleopBase extends LinearOpMode {
                 useSavedPose = true;
             }
 
-            telemetry.addData("Alliance", alliance);
-            telemetry.addLine("Select starting pose: D-pad left = configured | D-pad right = saved");
-            telemetry.addData("Saved pose available", savedPoseAvailable ? "Yes" : "No");
-            telemetry.addData(
-                    "Selected pose",
-                    useSavedPose ? "Saved Pedro pose" : "bottomLeftTeleopStartPose");
-            telemetry.update();
+            updateStartingPoseTelemetry(alliance, savedPoseAvailable, useSavedPose);
             idle();
         }
         if (isStopRequested()) {
@@ -52,19 +46,7 @@ public abstract class Meet2TeleopBase extends LinearOpMode {
         String relocalizationStatus = "Touchpad + Options to relocalize";
 
         try {
-            telemetry.addLine("Meet2Teleop initialized");
-            telemetry.addData("Alliance", alliance);
-            telemetry.addData("Starting Pose", startingPose);
-            telemetry.addLine("Left stick: drive | Right stick X: turn");
-            telemetry.addLine("X: feeder forward | Circle: stop | Triangle: feeder reverse");
-            telemetry.addLine("Right/Left trigger: kicker forward/reverse");
-            telemetry.addLine("D-pad up/down: flywheel trim +/- 5% max RPM");
-            telemetry.addLine("D-pad left/right: adjust target X trim by 1 inch");
-            telemetry.addData("Aim X Trim", "%.1f in", bot.getAimTrimX());
-            telemetry.addData("Flywheel Trim", "%.0f RPM", bot.getFlywheelTrimRpm());
-            telemetry.addLine("Touchpad + Options: request Limelight relocalization");
-            telemetry.addLine("Left bumper: toggle auto-aim");
-            telemetry.update();
+            updateInitializedTelemetry(alliance, startingPose, bot);
 
             waitForStart();
             if (isStopRequested()) {
@@ -122,15 +104,7 @@ public abstract class Meet2TeleopBase extends LinearOpMode {
                 }
                 bot.update();
 
-                telemetry.addData("Auto Aim", bot.isAutoAimEnabled() ? "ON" : "OFF");
-                telemetry.addData("Aim X Trim", "%.1f in", bot.getAimTrimX());
-                telemetry.addData("Flywheel Trim", "%.0f RPM", bot.getFlywheelTrimRpm());
-                telemetry.addData("Relocalization", relocalizationStatus);
-                telemetry.addData("Flywheel Current", "%.0f RPM", bot.getLauncherRpm());
-                telemetry.addData(
-                        "Kicker Gate",
-                        bot.isLauncherAtTargetVelocity() ? "READY" : "WAITING FOR RPM");
-                telemetry.update();
+                updateTeleopTelemetry(bot, relocalizationStatus);
             }
         } finally {
             bot.stopDrive();
@@ -144,5 +118,44 @@ public abstract class Meet2TeleopBase extends LinearOpMode {
                     bot.getAimTrimX(),
                     bot.getFlywheelTrimRpm());
         }
+    }
+
+    private void updateStartingPoseTelemetry(
+            Bot.Alliance alliance, boolean savedPoseAvailable, boolean useSavedPose) {
+        telemetry.addData("Alliance", alliance);
+        telemetry.addLine("Select starting pose: D-pad left = configured | D-pad right = saved");
+        telemetry.addData("Saved pose available", savedPoseAvailable ? "Yes" : "No");
+        telemetry.addData(
+                "Selected pose",
+                useSavedPose ? "Saved Pedro pose" : "Configured start pose");
+        telemetry.update();
+    }
+
+    private void updateInitializedTelemetry(Bot.Alliance alliance, Pose startingPose, Bot bot) {
+        telemetry.addLine("Meet2Teleop initialized");
+        telemetry.addData("Alliance", alliance);
+        telemetry.addData("Starting Pose", startingPose);
+        telemetry.addLine("Left stick: drive | Right stick X: turn");
+        telemetry.addLine("X: feeder forward | Circle: stop | Triangle: feeder reverse");
+        telemetry.addLine("Right/Left trigger: kicker forward/reverse");
+        telemetry.addLine("D-pad up/down: flywheel trim +/- 5% max RPM");
+        telemetry.addLine("D-pad left/right: adjust target X trim by 1 inch");
+        telemetry.addData("Aim X Trim", "%.1f in", bot.getAimTrimX());
+        telemetry.addData("Flywheel Trim", "%.0f RPM", bot.getFlywheelTrimRpm());
+        telemetry.addLine("Touchpad + Options: request Limelight relocalization");
+        telemetry.addLine("Left bumper: toggle auto-aim");
+        telemetry.update();
+    }
+
+    private void updateTeleopTelemetry(Bot bot, String relocalizationStatus) {
+        telemetry.addData("Auto Aim", bot.isAutoAimEnabled() ? "ON" : "OFF");
+        telemetry.addData("Aim X Trim", "%.1f in", bot.getAimTrimX());
+        telemetry.addData("Flywheel Trim", "%.0f RPM", bot.getFlywheelTrimRpm());
+        telemetry.addData("Relocalization", relocalizationStatus);
+        telemetry.addData("Flywheel Current", "%.0f RPM", bot.getLauncherRpm());
+        telemetry.addData(
+                "Kicker Gate",
+                bot.isLauncherAtTargetVelocity() ? "READY" : "WAITING FOR RPM");
+        telemetry.update();
     }
 }

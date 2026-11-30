@@ -1,7 +1,6 @@
 package org.firstinspires.ftc.teamcode.opmode.auto;
 
 import org.firstinspires.ftc.teamcode.common.Bot;
-import org.firstinspires.ftc.teamcode.common.constants.Paths;
 
 public abstract class OneTipBase extends AllianceAutoOpMode {
     private static final long SHOOT_DURATION_NANOS = 3_000_000_000L;
@@ -11,14 +10,6 @@ public abstract class OneTipBase extends AllianceAutoOpMode {
     private enum State {
         WAIT_FOR_INITIAL_FLYWHEEL,
         INITIAL_SHOOT,
-        MOVE_TO_GARDEN_INTAKE,
-        WAIT_AT_GARDEN_INTAKE,
-        MOVE_TO_SHORT_CORNER_SHOOT,
-        WAIT_BEFORE_CELL_CHECK,
-        CHECK_CELL,
-        WAIT_FOR_FINAL_FLYWHEEL,
-        FINAL_SHOOT,
-        MOVE_TO_PARK,
         DONE
     }
 
@@ -50,13 +41,12 @@ public abstract class OneTipBase extends AllianceAutoOpMode {
                         bot.runKickerForward();
                         if (System.nanoTime() - shootStartedAt >= SHOOT_DURATION_NANOS) {
                             bot.stopKicker();
-                            bot.followPath(
-                                    Paths.redUpStartToGardenSetupToGardenIntake,
-                                    false);
-                            state = State.MOVE_TO_GARDEN_INTAKE;
+                            bot.stopDrive();
+                            state = State.DONE;
                         }
                         break;
 
+                    /*
                     case MOVE_TO_GARDEN_INTAKE:
                         if (!bot.isBusy()) {
                             bot.stopDrive();
@@ -120,6 +110,7 @@ public abstract class OneTipBase extends AllianceAutoOpMode {
                             state = State.DONE;
                         }
                         break;
+                    */
 
                     default:
                         state = State.DONE;
