@@ -5,6 +5,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.teamcode.common.Bot;
+import org.firstinspires.ftc.teamcode.common.PoseStorage;
 import org.firstinspires.ftc.teamcode.common.constants.FieldConstants;
 
 /** Shared robot setup and odometry-based motion helpers for autonomous modes. */
@@ -28,6 +29,8 @@ public abstract class AllianceAutoOpMode extends LinearOpMode {
         }
         alliance = getAlliance();
         bot = new Bot(this, telemetry, alliance, FieldConstants.autoStartPose);
+        bot.setAimTrimX(PoseStorage.loadAimTrimX(hardwareMap.appContext));
+        bot.setFlywheelTrimRpm(PoseStorage.loadFlywheelTrimRpm(hardwareMap.appContext));
         bot.enableAutoAim();
         waitForStart();
         if (isStopRequested()) {
@@ -45,6 +48,12 @@ public abstract class AllianceAutoOpMode extends LinearOpMode {
         bot.stopKicker();
         bot.stopLauncher();
         bot.disableAutoAim();
+        bot.stopAprilTagCamera();
+        PoseStorage.save(
+                hardwareMap.appContext,
+                bot.getPose(),
+                bot.getAimTrimX(),
+                bot.getFlywheelTrimRpm());
     }
 
     protected final boolean driveToPose(

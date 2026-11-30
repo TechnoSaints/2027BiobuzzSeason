@@ -8,6 +8,7 @@ public abstract class OneTipBase extends AllianceAutoOpMode {
 
     private enum State {
         MOVE_FORWARD,
+        WAIT_FOR_FLYWHEEL,
         SHOOT,
         MOVE_TOWARD_MIDDLE,
         DONE
@@ -38,7 +39,17 @@ public abstract class OneTipBase extends AllianceAutoOpMode {
                     case MOVE_FORWARD:
                         if (driveToPose(moveStart, moveTarget, targetHeading, targetHeading)) {
                             bot.stopDrive();
-                            bot.runKickerForward();
+                            if (bot.runKickerForward()) {
+                                shootStartedAt = System.nanoTime();
+                                state = State.SHOOT;
+                            } else {
+                                state = State.WAIT_FOR_FLYWHEEL;
+                            }
+                        }
+                        break;
+
+                    case WAIT_FOR_FLYWHEEL:
+                        if (bot.runKickerForward()) {
                             shootStartedAt = System.nanoTime();
                             state = State.SHOOT;
                         }

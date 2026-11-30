@@ -69,8 +69,20 @@ public class RobotConstants {
     }
 
     public static class LimelightConstants {
-        public static final String limelightName = "limelight-pollen";
+        public static final String LIMELIGHT_NAME = "limelight-pollen";
         public static final int LIMELIGHT_PIPELINE = 0;
+        public static final int FIRST_CELL_TAG_ID = 30;
+        public static final int LAST_CELL_TAG_ID = 45;
+        public static final int RED_OPPOSITE_CELL_FIRST_TAG_ID = 30;
+        public static final int RED_AUDIENCE_CELL_FIRST_TAG_ID = 34;
+        public static final int BLUE_AUDIENCE_CELL_FIRST_TAG_ID = 38;
+        public static final int BLUE_OPPOSITE_CELL_FIRST_TAG_ID = 42;
+        public static final int TAGS_PER_CELL = 4;
+        public static final double LENS_HEIGHT_ABOVE_FLOOR_MM = 423.2356049242;
+        public static final double LENS_ANGLE_ABOVE_HORIZONTAL_DEGREES = 35.0;
+        public static final long RELOCALIZE_STATIONARY_DURATION_NANOS = 250_000_000L;
+        public static final double RELOCALIZE_MAX_LINEAR_SPEED_INCHES_PER_SECOND = 0.5;
+        public static final double RELOCALIZE_MAX_ANGULAR_SPEED_DEGREES_PER_SECOND = 3.0;
         public static final double aimError = 1.0; //Degrees
         public static final double AIM_GAIN = 0.025;
         public static final double MAX_AIM_TURN = 0.35;
@@ -90,10 +102,13 @@ public class RobotConstants {
         public static final double LAUNCHER_ENCODER_TICKS_PER_REV = 28.0;
         public static final double AIM_FORWARD_POSITION = 0.22;
         public static final double AIM_SERVO_RANGE_DEGREES = 355.0;
+        public static final double AIM_SERVO_PWM_MIN_MICROSECONDS = 500.0;
+        public static final double AIM_SERVO_PWM_MAX_MICROSECONDS = 2500.0;
         public static final double LAUNCHER_NEAR_DISTANCE_INCHES = 24.0;
         public static final double LAUNCHER_FAR_DISTANCE_INCHES = 72;
         public static final double LAUNCHER_NEAR_RPM = 3750.0;
         public static final double LAUNCHER_FAR_RPM = 4500.0;
+        public static final double KICKER_VELOCITY_TOLERANCE_RPM = 200.0;
         public static final double LAUNCHER_VELOCITY_P = 235.80;
         public static final double LAUNCHER_VELOCITY_I = 0.0;
         public static final double LAUNCHER_VELOCITY_D = 0.0;

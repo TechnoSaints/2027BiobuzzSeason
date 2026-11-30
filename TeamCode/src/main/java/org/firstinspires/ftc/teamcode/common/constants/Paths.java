@@ -7,6 +7,7 @@ import com.pedropathing.paths.curves.bezier.BezierCurve;
 import com.pedropathing.paths.Path;
 
 public class Paths {
+    /*
     public static Path startToCornerIntake;
     public static Path cornerIntakeToSideFlowerSetup;
     public static Path sideFlowerSetupToSideFlowerPickup;
@@ -56,4 +57,5 @@ public class Paths {
     private static Path buildLine(Pose start, Pose end) {
         return new AtomicPath(new Line(start, end)).linear(start, end);
     }
+    */
 }

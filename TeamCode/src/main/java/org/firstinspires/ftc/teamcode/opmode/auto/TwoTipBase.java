@@ -11,6 +11,7 @@ public abstract class TwoTipBase extends AllianceAutoOpMode {
     private static final long SHOOT_DURATION_NANOS = 2_000_000_000L;
 
     private enum State {
+        WAIT_FOR_FLYWHEEL,
         SHOOT,
         MOVE_TO_SIDE_WALL,
         FORWARD_AND_TURN,
@@ -24,20 +25,25 @@ public abstract class TwoTipBase extends AllianceAutoOpMode {
             return;
         }
 
-        State state = State.SHOOT;
-        long shootStartedAt = System.nanoTime();
+        State state = State.WAIT_FOR_FLYWHEEL;
+        long shootStartedAt = 0L;
         Pose moveStart = null;
         Pose moveTarget = null;
         double moveStartHeading = 0.0;
         double moveTargetHeading = 0.0;
 
         try {
-            bot.runKickerForward();
-
             while (opModeIsActive() && state != State.DONE) {
                 bot.update();
 
                 switch (state) {
+                    case WAIT_FOR_FLYWHEEL:
+                        if (bot.runKickerForward()) {
+                            shootStartedAt = System.nanoTime();
+                            state = State.SHOOT;
+                        }
+                        break;
+
                     case SHOOT:
                         if (System.nanoTime() - shootStartedAt >= SHOOT_DURATION_NANOS) {
                             bot.stopKicker();

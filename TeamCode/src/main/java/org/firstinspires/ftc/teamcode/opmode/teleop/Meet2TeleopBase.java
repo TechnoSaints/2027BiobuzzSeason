@@ -1,8 +1,10 @@
 package org.firstinspires.ftc.teamcode.opmode.teleop;
 
+import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.common.Bot;
+import org.firstinspires.ftc.teamcode.common.PoseStorage;
 import org.firstinspires.ftc.teamcode.common.constants.FieldConstants;
 
 public abstract class Meet2TeleopBase extends LinearOpMode {
@@ -17,26 +19,58 @@ public abstract class Meet2TeleopBase extends LinearOpMode {
         if (isStopRequested()) {
             return;
         }
-        Bot bot = new Bot(this, telemetry, alliance, FieldConstants.teleopStartPose);
-        double maxLauncherRpm = bot.getMaxLauncherRpm();
-        double targetLauncherRpm = 0.0;
+        boolean savedPoseAvailable = PoseStorage.hasSavedPose(hardwareMap.appContext);
+        boolean useSavedPose = savedPoseAvailable;
+        while (!isStarted() && !isStopRequested()) {
+            if (gamepad1.dpadLeftWasPressed()) {
+                useSavedPose = false;
+            } else if (gamepad1.dpadRightWasPressed() && savedPoseAvailable) {
+                useSavedPose = true;
+            }
 
-        telemetry.addLine("Meet2Teleop initialized");
-        telemetry.addData("Alliance", alliance);
-        telemetry.addLine("Left stick: drive | Right stick X: turn");
-        telemetry.addLine("X: feeder forward | Circle: stop | Triangle: feeder reverse");
-        telemetry.addLine("Right/Left trigger: kicker forward/reverse");
-        telemetry.addLine("D-pad up/down: flywheel velocity +/- 5%");
-        telemetry.addLine("Left bumper: toggle auto-aim");
-        telemetry.update();
-
-        waitForStart();
+            telemetry.addData("Alliance", alliance);
+            telemetry.addLine("Select starting pose: D-pad left = configured | D-pad right = saved");
+            telemetry.addData("Saved pose available", savedPoseAvailable ? "Yes" : "No");
+            telemetry.addData(
+                    "Selected pose",
+                    useSavedPose ? "Saved Pedro pose" : "teleopStartPose");
+            telemetry.update();
+            idle();
+        }
         if (isStopRequested()) {
             return;
         }
 
-        bot.startTeleopDrive();
+        Pose startingPose = useSavedPose
+                ? PoseStorage.load(hardwareMap.appContext, FieldConstants.teleopStartPose)
+                : FieldConstants.teleopStartPose;
+        Bot bot = new Bot(this, telemetry, alliance, startingPose);
+        bot.setAimTrimX(PoseStorage.loadAimTrimX(hardwareMap.appContext));
+        bot.setFlywheelTrimRpm(PoseStorage.loadFlywheelTrimRpm(hardwareMap.appContext));
+        boolean relocalizeComboWasPressed = false;
+        String relocalizationStatus = "Touchpad + Options to relocalize";
+
         try {
+            telemetry.addLine("Meet2Teleop initialized");
+            telemetry.addData("Alliance", alliance);
+            telemetry.addData("Starting Pose", startingPose);
+            telemetry.addLine("Left stick: drive | Right stick X: turn");
+            telemetry.addLine("X: feeder forward | Circle: stop | Triangle: feeder reverse");
+            telemetry.addLine("Right/Left trigger: kicker forward/reverse");
+            telemetry.addLine("D-pad up/down: flywheel trim +/- 5% max RPM");
+            telemetry.addLine("D-pad left/right: adjust target X trim by 1 inch");
+            telemetry.addData("Aim X Trim", "%.1f in", bot.getAimTrimX());
+            telemetry.addData("Flywheel Trim", "%.0f RPM", bot.getFlywheelTrimRpm());
+            telemetry.addLine("Touchpad + Options: request Limelight relocalization");
+            telemetry.addLine("Left bumper: toggle auto-aim");
+            telemetry.update();
+
+            waitForStart();
+            if (isStopRequested()) {
+                return;
+            }
+
+            bot.startTeleopDrive();
             while (opModeIsActive()) {
                 bot.setDrivePowers(
                         -gamepad1.left_stick_y,
@@ -46,10 +80,24 @@ public abstract class Meet2TeleopBase extends LinearOpMode {
                 if (gamepad1.leftBumperWasPressed()) {
                     if (bot.isAutoAimEnabled()) {
                         bot.disableAutoAim();
+                        bot.stopLauncher();
                     } else {
                         bot.enableAutoAim();
                     }
                 }
+                if (gamepad1.dpadRightWasPressed()) {
+                    bot.adjustAimTrimX(1.0);
+                } else if (gamepad1.dpadLeftWasPressed()) {
+                    bot.adjustAimTrimX(-1.0);
+                }
+                boolean relocalizeComboPressed = gamepad1.touchpad && gamepad1.options;
+                if (relocalizeComboPressed && !relocalizeComboWasPressed) {
+                    relocalizationStatus = bot.relocalizeWithLimelight()
+                            ? "Relocalized from cell AprilTag"
+                            : "Relocalization skipped: no pose or not stationary";
+                }
+                relocalizeComboWasPressed = relocalizeComboPressed;
+
                 if (gamepad1.crossWasPressed()) {
                     bot.runIntakeFeederForward(1.0);
                 } else if (gamepad1.circleWasPressed()) {
@@ -67,22 +115,20 @@ public abstract class Meet2TeleopBase extends LinearOpMode {
                 }
 
                 if (gamepad1.dpadUpWasPressed()) {
-                    targetLauncherRpm = Math.min(
-                            maxLauncherRpm,
-                            targetLauncherRpm + maxLauncherRpm * FLYWHEEL_STEP);
+                    bot.adjustFlywheelTrimRpm(bot.getMaxLauncherRpm() * FLYWHEEL_STEP);
                 } else if (gamepad1.dpadDownWasPressed()) {
-                    targetLauncherRpm = Math.max(
-                            0.0, targetLauncherRpm - maxLauncherRpm * FLYWHEEL_STEP);
-                }
-                if (!bot.isAutoAimEnabled()) {
-                    bot.setLauncherRpm(targetLauncherRpm);
+                    bot.adjustFlywheelTrimRpm(-bot.getMaxLauncherRpm() * FLYWHEEL_STEP);
                 }
                 bot.update();
 
                 telemetry.addData("Auto Aim", bot.isAutoAimEnabled() ? "ON" : "OFF");
-                telemetry.addData("Flywheel Target", "%.0f RPM", targetLauncherRpm);
+                telemetry.addData("Aim X Trim", "%.1f in", bot.getAimTrimX());
+                telemetry.addData("Flywheel Trim", "%.0f RPM", bot.getFlywheelTrimRpm());
+                telemetry.addData("Relocalization", relocalizationStatus);
+                telemetry.addData("Flywheel Current", "%.0f RPM", bot.getLauncherRpm());
                 telemetry.addData(
-                        "Flywheel Current", "%.0f RPM", bot.getLauncherRpm());
+                        "Kicker Gate",
+                        bot.isLauncherAtTargetVelocity() ? "READY" : "WAITING FOR RPM");
                 telemetry.update();
             }
         } finally {
@@ -90,6 +136,12 @@ public abstract class Meet2TeleopBase extends LinearOpMode {
             bot.stopIntakeFeeder();
             bot.stopKicker();
             bot.stopLauncher();
+            bot.stopAprilTagCamera();
+            PoseStorage.save(
+                    hardwareMap.appContext,
+                    bot.getPose(),
+                    bot.getAimTrimX(),
+                    bot.getFlywheelTrimRpm());
         }
     }
 }

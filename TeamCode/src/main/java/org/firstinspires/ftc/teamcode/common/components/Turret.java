@@ -3,7 +3,8 @@ package org.firstinspires.ftc.teamcode.common.components;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
-import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.hardware.PwmControl;
+import com.qualcomm.robotcore.hardware.ServoImplEx;
 import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
@@ -11,9 +12,13 @@ import org.firstinspires.ftc.teamcode.common.constants.RobotConstants;
 
 /** Launcher turret with a 6000 RPM motor and an aim servo. */
 public class Turret extends Component {
+    private static final double AIM_POSITION_CHANGE_EPSILON = 0.0001;
+
     private final DcMotorEx launcherMotor;
     private final DcMotorEx kickerMotor;
-    private final Servo aimServo;
+    private final ServoImplEx aimServo;
+    private double lastAimPosition;
+    private long aimPositionStableSinceNanos;
 
     public Turret(HardwareMap hardwareMap, Telemetry telemetry) {
         super(telemetry);
@@ -33,7 +38,12 @@ public class Turret extends Component {
         kickerMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
         aimServo = hardwareMap.get(
-                Servo.class, RobotConstants.TurretConstants.AIM_SERVO_NAME);
+                ServoImplEx.class, RobotConstants.TurretConstants.AIM_SERVO_NAME);
+        aimServo.setPwmRange(new PwmControl.PwmRange(
+                RobotConstants.TurretConstants.AIM_SERVO_PWM_MIN_MICROSECONDS,
+                RobotConstants.TurretConstants.AIM_SERVO_PWM_MAX_MICROSECONDS));
+        lastAimPosition = aimServo.getPosition();
+        aimPositionStableSinceNanos = System.nanoTime();
     }
 
     /** Sets launcher output from -1.0 to 1.0. */
@@ -85,11 +95,20 @@ public class Turret extends Component {
 
     /** Sets turret aim-servo position from 0.0 to 1.0. */
     public void setAimPosition(double position) {
-        aimServo.setPosition(clampServoPosition(position));
+        double clippedPosition = clampServoPosition(position);
+        aimServo.setPosition(clippedPosition);
+        if (Math.abs(clippedPosition - lastAimPosition) > AIM_POSITION_CHANGE_EPSILON) {
+            lastAimPosition = clippedPosition;
+            aimPositionStableSinceNanos = System.nanoTime();
+        }
     }
 
     public double getAimPosition() {
         return aimServo.getPosition();
+    }
+
+    public boolean isAimStationaryFor(long durationNanos) {
+        return System.nanoTime() - aimPositionStableSinceNanos >= durationNanos;
     }
 
     private double clampServoPosition(double position) {
