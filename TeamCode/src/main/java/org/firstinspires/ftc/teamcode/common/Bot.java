@@ -264,10 +264,10 @@ public class Bot extends Component {
         Pose robotPose = follower.pose();
         Pose audienceCell = alliance == Alliance.BLUE
                 ? FieldConstants.blueAudienceCellPose
-                : FieldConstants.redAudienceCellPose;
+                : FieldConstants.redUpStartCellPose;
         Pose oppositeAudienceCell = alliance == Alliance.BLUE
                 ? FieldConstants.blueOppositeAudienceCellPose
-                : FieldConstants.redOppositeAudienceCellPose;
+                : FieldConstants.redOppositeUpStartCellPose;
         boolean audienceCellIsClosest =
                 robotPose.distance(audienceCell) <= robotPose.distance(oppositeAudienceCell);
         int firstTagId;
@@ -334,10 +334,10 @@ public class Bot extends Component {
         Pose robotPose = follower.pose();
         Pose audienceCell = applyAimTrim(alliance == Alliance.BLUE
                 ? FieldConstants.blueAudienceCellPose
-                : FieldConstants.redAudienceCellPose);
+                : FieldConstants.redUpStartCellPose);
         Pose oppositeAudienceCell = applyAimTrim(alliance == Alliance.BLUE
                 ? FieldConstants.blueOppositeAudienceCellPose
-                : FieldConstants.redOppositeAudienceCellPose);
+                : FieldConstants.redOppositeUpStartCellPose);
         Pose targetCell = robotPose.distance(audienceCell) <= robotPose.distance(oppositeAudienceCell)
                 ? audienceCell
                 : oppositeAudienceCell;

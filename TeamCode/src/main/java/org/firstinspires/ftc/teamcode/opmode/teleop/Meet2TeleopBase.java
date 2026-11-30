@@ -33,7 +33,7 @@ public abstract class Meet2TeleopBase extends LinearOpMode {
             telemetry.addData("Saved pose available", savedPoseAvailable ? "Yes" : "No");
             telemetry.addData(
                     "Selected pose",
-                    useSavedPose ? "Saved Pedro pose" : "teleopStartPose");
+                    useSavedPose ? "Saved Pedro pose" : "bottomLeftTeleopStartPose");
             telemetry.update();
             idle();
         }
@@ -42,8 +42,9 @@ public abstract class Meet2TeleopBase extends LinearOpMode {
         }
 
         Pose startingPose = useSavedPose
-                ? PoseStorage.load(hardwareMap.appContext, FieldConstants.teleopStartPose)
-                : FieldConstants.teleopStartPose;
+                ? PoseStorage.load(
+                hardwareMap.appContext, FieldConstants.bottomLeftStartPose)
+                : FieldConstants.bottomLeftStartPose;
         Bot bot = new Bot(this, telemetry, alliance, startingPose);
         bot.setAimTrimX(PoseStorage.loadAimTrimX(hardwareMap.appContext));
         bot.setFlywheelTrimRpm(PoseStorage.loadFlywheelTrimRpm(hardwareMap.appContext));

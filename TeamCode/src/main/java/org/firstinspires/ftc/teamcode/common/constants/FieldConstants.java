@@ -3,27 +3,53 @@ package org.firstinspires.ftc.teamcode.common.constants;
 import com.pedropathing.math.Pose;
 
 public class FieldConstants {
-    private static final double FIELD_WIDTH_INCHES = 144.0;
+    private static final double FIELD_WIDTH_INCHES = 141.5;
+    private static final Pose CENTER = new Pose(70.75, 70.75, Math.toRadians(90));
 
-    public static Pose autoStartPose = new Pose(11.5, 16, Math.toRadians(270));
-    public static Pose teleopStartPose = new Pose(7.5, 8, Math.toRadians(90));
     // Estimated poses in inches, using the lower-left field corner as (0, 0).
-    public static final Pose redCornerIntakePose =
-            new Pose(11.5, 11.0, Math.toRadians(270));
-    public static final Pose blueCornerIntakePose =
-            mirrorForBlueAlliance(redCornerIntakePose);
+    public static final Pose bottomLeftStartPose = new Pose(7.5, 8, Math.toRadians(90));
+    public static final Pose redUpStartPose = new Pose(54.25, 8, Math.toRadians(270));
+    public static final Pose redUpStartShortCornerShootPose = new Pose(15, 14, Math.toRadians(45));
+    public static final Pose redUpStartStraightShootPose = new Pose(54.25, 14, Math.toRadians(270));
+    public static final Pose redGardenSetupPose =
+            new Pose(36, 12, Math.toRadians(180));
+    public static final Pose redGardenIntakePose =
+            new Pose(12, 12, Math.toRadians(180));
     public static final Pose redParkPose =
-            new Pose(18.0, 12.0, Math.toRadians(90));
+            new Pose(12, 94.75, Math.toRadians(0));
+
+    public static final Pose redSideWallFlowerSetupPose =
+            new Pose(36.0, 46.75, Math.toRadians(180));
+    public static final Pose redSideWallFlowerPickupPose =
+            new Pose(22.0, 46.75, Math.toRadians(180));
+
+    public static final Pose redBackWallFlowerSetupPose =
+            new Pose(46.75, 95.5, Math.toRadians(90));
+
+    public static final Pose redBackWallFlowerPickupPose =
+            new Pose(46.75, 119.5, Math.toRadians(90));
+    public static Pose redUpStartCellPose = new Pose(58.75, 52.75);
+    public static final Pose redOppositeUpStartCellPose = new Pose(58.75, 88.75);
+    public static final Pose blueUpStartPose = mirrorForBlueAlliance(redUpStartPose);
+    public static final Pose blueAudienceStraightShootPose = mirrorForBlueAlliance(redUpStartStraightShootPose);
+    public static final Pose blueGardenSetupPose =
+            mirrorForBlueAlliance(redGardenSetupPose);
+    public static final Pose blueGardenIntakePose =
+            mirrorForBlueAlliance(redGardenIntakePose);
     public static final Pose blueParkPose =
             mirrorForBlueAlliance(redParkPose);
-    public static final Pose redSideWallFlowerPickupPose =
-            new Pose(22.0, 38.0, Math.toRadians(180));
     public static final Pose blueSideWallFlowerPickupPose =
             mirrorForBlueAlliance(redSideWallFlowerPickupPose);
-    public static final Pose redBackWallFlowerPickupPose =
-            new Pose(48.0, 122.0, Math.toRadians(90));
+    public static final Pose blueSideWallFlowerSetupPose =
+            mirrorForBlueAlliance(redSideWallFlowerSetupPose);
+    public static final Pose blueBackWallFlowerSetupPose =
+            mirrorForBlueAlliance(redBackWallFlowerSetupPose);
     public static final Pose blueBackWallFlowerPickupPose =
             mirrorForBlueAlliance(redBackWallFlowerPickupPose);
+    public static final Pose blueAudienceCellPose = mirrorForBlueAlliance(redUpStartCellPose);
+    public static final Pose blueOppositeAudienceCellPose =
+            mirrorForBlueAlliance(redOppositeUpStartCellPose);
+
 
 //    public static Pose cornerIntakePose = new Pose(11.5,11,Math.toRadians(270));
 //    public static Pose sideFlowerSetupPose = new Pose(30, 37 , Math.toRadians(180));
@@ -39,11 +65,6 @@ public class FieldConstants {
 //
     // Cell centers use Pedro field coordinates in inches: origin at the lower-left,
     // +X to the right, and +Y toward the top of the field.
-    public static Pose redAudienceCellPose = new Pose(60, 60);
-    public static Pose redOppositeAudienceCellPose = new Pose(60, 84);
-    public static Pose blueAudienceCellPose = mirrorForBlueAlliance(redAudienceCellPose);
-    public static Pose blueOppositeAudienceCellPose =
-            mirrorForBlueAlliance(redOppositeAudienceCellPose);
     public static final double CELL_CENTER_UP_HEIGHT_INCHES = 59.0;
 
 //

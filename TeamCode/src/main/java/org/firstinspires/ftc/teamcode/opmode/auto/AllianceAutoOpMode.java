@@ -28,7 +28,10 @@ public abstract class AllianceAutoOpMode extends LinearOpMode {
             return false;
         }
         alliance = getAlliance();
-        bot = new Bot(this, telemetry, alliance, FieldConstants.autoStartPose);
+        Pose startPose = alliance == Bot.Alliance.BLUE
+                ? FieldConstants.blueUpStartPose
+                : FieldConstants.redUpStartPose;
+        bot = new Bot(this, telemetry, alliance, startPose);
         bot.setAimTrimX(PoseStorage.loadAimTrimX(hardwareMap.appContext));
         bot.setFlywheelTrimRpm(PoseStorage.loadFlywheelTrimRpm(hardwareMap.appContext));
         bot.enableAutoAim();
