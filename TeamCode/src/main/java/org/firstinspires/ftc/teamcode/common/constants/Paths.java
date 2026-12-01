@@ -3,61 +3,48 @@ package org.firstinspires.ftc.teamcode.common.constants;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.AtomicPath;
 import com.pedropathing.paths.curves.Line;
-import com.pedropathing.paths.curves.CompoundCurve;
 import com.pedropathing.paths.curves.bezier.BezierCurve;
 import com.pedropathing.paths.Path;
-import com.pedropathing.paths.interpolator.Interpolator;
-
-import java.util.Arrays;
 
 public class Paths {
-    private static final Line RED_START_TO_PARK_SETUP = new Line(
-            FieldConstants.redUpStartPose,
-            FieldConstants.redParkSetupPose);
-    private static final Line RED_PARK_SETUP_TO_PARK = new Line(
-            FieldConstants.redParkSetupPose,
-            FieldConstants.redParkPose);
-    private static final CompoundCurve RED_START_TO_PARK_CURVE = new CompoundCurve(
-            Arrays.asList(RED_START_TO_PARK_SETUP, RED_PARK_SETUP_TO_PARK));
-    private static final double RED_PARK_SETUP_COMPLETION =
-            RED_START_TO_PARK_SETUP.length() / RED_START_TO_PARK_CURVE.length();
+    // Corner-cutting curve: the setup pose is the control point, so the robot blends smoothly
+    // into the intake approach instead of stopping at a sharp corner.
     public static final Path redUpStartToParkSetupToPark =
-            new AtomicPath(
-                    RED_START_TO_PARK_CURVE,
-                    Interpolator.piecewise()
-                            .until(
-                                    RED_PARK_SETUP_COMPLETION,
-                                    Interpolator.linear(
-                                            FieldConstants.redUpStartPose,
-                                            FieldConstants.redParkSetupPose))
-                            .until(
-                                    1.0,
-                                    Interpolator.linear(
-                                            FieldConstants.redParkSetupPose,
-                                            FieldConstants.redParkPose)),
-                    java.util.Collections.emptyList());
-    private static final Line RED_PARK_SETUP_TO_DOWN_START = new Line(
-            FieldConstants.redParkSetupPose,
-            FieldConstants.redDownStartPose);
-    private static final CompoundCurve RED_UP_START_TO_DOWN_START_CURVE = new CompoundCurve(
-            Arrays.asList(RED_START_TO_PARK_SETUP, RED_PARK_SETUP_TO_DOWN_START));
-    private static final double RED_DOWN_START_PARK_SETUP_COMPLETION =
-            RED_START_TO_PARK_SETUP.length() / RED_UP_START_TO_DOWN_START_CURVE.length();
-    public static final Path redUpStartToParkSetupToDownStart =
-            new AtomicPath(
-                    RED_UP_START_TO_DOWN_START_CURVE,
-                    Interpolator.piecewise()
-                            .until(
-                                    RED_DOWN_START_PARK_SETUP_COMPLETION,
-                                    Interpolator.linear(
-                                            FieldConstants.redUpStartPose,
-                                            FieldConstants.redParkSetupPose))
-                            .until(
-                                    1.0,
-                                    Interpolator.linear(
-                                            FieldConstants.redParkSetupPose,
-                                            FieldConstants.redDownStartPose)),
-                    java.util.Collections.emptyList());
+            smoothVia(
+                    FieldConstants.redUpStartPose,
+                    FieldConstants.redParkSetupPose,
+                    FieldConstants.redParkPose);
+    public static final Path redDownStartToBackWallSetupToIntake =
+            smoothVia(
+                    FieldConstants.redDownStartPose,
+                    FieldConstants.redBackWallFlowerSetupPose,
+                    FieldConstants.redBackWallFlowerPickupPose);
+    public static final Path redBackWallIntakeToDownStart =
+            new AtomicPath(new Line(
+                    FieldConstants.redBackWallFlowerPickupPose,
+                    FieldConstants.redDownStartPose))
+                    .linear(
+                            FieldConstants.redBackWallFlowerPickupPose,
+                            FieldConstants.redDownStartPose);
+    public static final Path redDownStartToPark =
+            new AtomicPath(new Line(
+                    FieldConstants.redDownStartPose,
+                    FieldConstants.redParkPose))
+                    .linear(
+                            FieldConstants.redDownStartPose,
+                            FieldConstants.redParkPose);
+    public static final Path redUpStartToSideWallSetupToIntake =
+            smoothVia(
+                    FieldConstants.redUpStartPose,
+                    FieldConstants.redSideWallFlowerSetupPose,
+                    FieldConstants.redSideWallFlowerPickupPose);
+    public static final Path redSideWallIntakeToDownStart =
+            new AtomicPath(new Line(
+                    FieldConstants.redSideWallFlowerPickupPose,
+                    FieldConstants.redDownStartPose))
+                    .linear(
+                            FieldConstants.redSideWallFlowerPickupPose,
+                            FieldConstants.redDownStartPose);
     public static final Path redUpStartToGardenIntake =
             new AtomicPath(new Line(
                     FieldConstants.redUpStartPose,
@@ -72,6 +59,10 @@ public class Paths {
                     .linear(
                             FieldConstants.redGardenIntakePose,
                             FieldConstants.redUpStartPose);
+
+    private static Path smoothVia(Pose start, Pose via, Pose end) {
+        return new AtomicPath(new BezierCurve(start, via, end)).linear(start, end);
+    }
 
     /*
     public static Path startToCornerIntake;

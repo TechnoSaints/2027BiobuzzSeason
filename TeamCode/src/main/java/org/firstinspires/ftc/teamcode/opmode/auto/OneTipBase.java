@@ -1,11 +1,9 @@
 package org.firstinspires.ftc.teamcode.opmode.auto;
 
-import org.firstinspires.ftc.teamcode.common.Bot;
 import org.firstinspires.ftc.teamcode.common.constants.Paths;
 
 public abstract class OneTipBase extends AllianceAutoOpMode {
     private static final long INTAKE_WAIT_NANOS = 1_000_000_000L;
-    private static final long CELL_CHECK_WAIT_NANOS = 2_000_000_000L;
 
     private enum State {
         WAIT_FOR_FIRST_FLYWHEEL,
@@ -27,7 +25,6 @@ public abstract class OneTipBase extends AllianceAutoOpMode {
 
         State state = State.WAIT_FOR_FIRST_FLYWHEEL;
         long intakeWaitStartedAt = 0L;
-        long cellCheckWaitStartedAt = 0L;
 
         try {
             while (opModeIsActive() && state != State.DONE) {
@@ -67,7 +64,6 @@ public abstract class OneTipBase extends AllianceAutoOpMode {
                     case MOVE_TO_UP_START:
                         if (!bot.isBusy()) {
                             bot.stopDrive();
-                            cellCheckWaitStartedAt = System.nanoTime();
                             state = State.WAIT_FOR_SECOND_FLYWHEEL;
                         }
                         break;

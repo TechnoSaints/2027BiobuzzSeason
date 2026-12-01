@@ -61,7 +61,12 @@ public class Bot extends Component {
         turret = new Turret(opMode.hardwareMap, telemetry);
         follower = Constants.create(opMode.hardwareMap);
         follower.setPose(initialPose);
-        aprilTagCamera = new AprilTagCamera(opMode.hardwareMap);
+        try {
+            aprilTagCamera = new AprilTagCamera(opMode.hardwareMap);
+        } catch (RuntimeException e) {
+            aprilTagCamera = null;
+            telemetry.addData("Limelight", "unavailable: " + e.getMessage());
+        }
     }
 
     public java.util.List<Integer> getVisibleCellTagIds() {

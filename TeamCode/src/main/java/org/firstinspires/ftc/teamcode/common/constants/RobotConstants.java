@@ -28,7 +28,7 @@ public class RobotConstants {
         public static DcMotorSimple.Direction rightFrontMotorDirection = DcMotorSimple.Direction.FORWARD;
         public static DcMotorSimple.Direction rightRearMotorDirection = DcMotorSimple.Direction.FORWARD;
 
-        public static double maxAutoPower = 0.5;
+        public static double maxAutoPower = 0.55;
         /** Maximum change in normalized drivetrain command per second. */
         public static double maxDriveAcceleration = 2.0;
         public static double aimP = .023;
@@ -97,9 +97,9 @@ public class RobotConstants {
         public static final double LAUNCHER_VELOCITY_TOLERANCE_RPM = 100.0;
         /** Software PIDF gains; each term uses launcher speed normalized by rated RPM. */
         public static final double LAUNCHER_PID_P = 0.8;
-        public static final double LAUNCHER_PID_I = 0.02;
+        public static final double LAUNCHER_PID_I = 0.0;
         public static final double LAUNCHER_PID_D = 0.0;
-        public static final double LAUNCHER_PID_F = 0.65;
+        public static final double LAUNCHER_PID_F = 13.0;
     }
 
 }
