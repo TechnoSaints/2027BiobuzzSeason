@@ -7,23 +7,23 @@ import com.qualcomm.robotcore.util.Range;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.common.constants.RobotConstants;
 
-/** Controls the single 435 RPM motor shared by the intake and feeder. */
-public class IntakeFeeder extends Component {
+/** Controls the intake motor. */
+public class Intake extends Component {
     private final DcMotorEx motor;
 
-    public IntakeFeeder(HardwareMap hardwareMap, Telemetry telemetry) {
+    public Intake(HardwareMap hardwareMap, Telemetry telemetry) {
         super(telemetry);
         motor = hardwareMap.get(
-                DcMotorEx.class, RobotConstants.IntakeFeeder.MOTOR_NAME);
-        motor.setDirection(RobotConstants.IntakeFeeder.MOTOR_DIRECTION);
+                DcMotorEx.class, RobotConstants.Intake.MOTOR_NAME);
+        motor.setDirection(RobotConstants.Intake.MOTOR_DIRECTION);
     }
 
-    /** Runs the shared intake and feeder motor forward at a power proportion from 0.0 to 1.0. */
+    /** Runs the intake motor forward at a power proportion from 0.0 to 1.0. */
     public void runForward(double powerProportion) {
         motor.setPower(validatePowerProportion(powerProportion));
     }
 
-    /** Runs the shared intake and feeder motor in reverse at a power proportion from 0.0 to 1.0. */
+    /** Runs the intake motor in reverse at a power proportion from 0.0 to 1.0. */
     public void runReverse(double powerProportion) {
         motor.setPower(-validatePowerProportion(powerProportion));
     }
@@ -41,6 +41,6 @@ public class IntakeFeeder extends Component {
 
     @Override
     protected void update() {
-        // The feeder motor is controlled directly by its run and stop methods.
+        // The intake motor is controlled directly by its run and stop methods.
     }
 }

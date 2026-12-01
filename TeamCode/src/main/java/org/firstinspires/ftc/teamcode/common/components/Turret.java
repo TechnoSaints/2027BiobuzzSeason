@@ -36,6 +36,7 @@ public class Turret extends Component {
                 DcMotorEx.class, RobotConstants.TurretConstants.KICKER_MOTOR_NAME);
         kickerMotor.setDirection(RobotConstants.TurretConstants.KICKER_MOTOR_DIRECTION);
         kickerMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        kickerMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         aimServo = hardwareMap.get(
                 ServoImplEx.class, RobotConstants.TurretConstants.AIM_SERVO_NAME);

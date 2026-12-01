@@ -4,10 +4,9 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
+import org.firstinspires.ftc.teamcode.common.constants.RobotConstants.TurretConstants;
 
 @TeleOp(name = "Motor Velocity Tuner", group = "Tuner")
 public class MotorVelocityTuner extends LinearOpMode {
@@ -15,25 +14,22 @@ public class MotorVelocityTuner extends LinearOpMode {
 
     @Override
     public void runOpMode() {
-        List<DcMotorEx> motors = new ArrayList<>();
-        List<String> motorNames = new ArrayList<>();
+        DcMotorEx motor = hardwareMap.get(DcMotorEx.class, TurretConstants.LAUNCHER_MOTOR_NAME);
+        motor.setDirection(TurretConstants.LAUNCHER_MOTOR_DIRECTION);
+        motor.setPIDFCoefficients(
+                DcMotor.RunMode.RUN_USING_ENCODER,
+                new PIDFCoefficients(
+                        TurretConstants.LAUNCHER_VELOCITY_P,
+                        TurretConstants.LAUNCHER_VELOCITY_I,
+                        TurretConstants.LAUNCHER_VELOCITY_D,
+                        TurretConstants.LAUNCHER_VELOCITY_F));
 
-        for (Map.Entry<String, DcMotor> entry : hardwareMap.dcMotor.entrySet()) {
-            motorNames.add(entry.getKey());
-            motors.add(hardwareMap.get(DcMotorEx.class, entry.getKey()));
-        }
+        double ticksPerRev = TurretConstants.LAUNCHER_ENCODER_TICKS_PER_REV;
+        double maxRpm = TurretConstants.LAUNCHER_RATED_RPM;
 
-        if (motors.isEmpty()) {
-            telemetry.addLine("No motors found in hardware map.");
-            telemetry.update();
-            waitForStart();
-            return;
-        }
-
-        telemetry.addLine("Motor Test initialized");
-        telemetry.addLine("D-pad Up/Down: select motor");
+        telemetry.addLine("Motor Velocity Tuner initialized: " + TurretConstants.LAUNCHER_MOTOR_NAME);
         telemetry.addLine("A/B: change target speed by 5%");
-        telemetry.addLine("X: stop selected motor");
+        telemetry.addLine("X: stop motor");
         telemetry.update();
 
         waitForStart();
@@ -41,24 +37,11 @@ public class MotorVelocityTuner extends LinearOpMode {
             return;
         }
 
-        int currentMotorIndex = 0;
         double speedPercentage = 0.0;
-        motors.get(currentMotorIndex).setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        motor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
         try {
             while (opModeIsActive()) {
-                if (gamepad1.dpadUpWasPressed()) {
-                    motors.get(currentMotorIndex).setPower(0);
-                    currentMotorIndex = (currentMotorIndex + 1) % motors.size();
-                    speedPercentage = 0.0;
-                    motors.get(currentMotorIndex).setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-                } else if (gamepad1.dpadDownWasPressed()) {
-                    motors.get(currentMotorIndex).setPower(0);
-                    currentMotorIndex = (currentMotorIndex - 1 + motors.size()) % motors.size();
-                    speedPercentage = 0.0;
-                    motors.get(currentMotorIndex).setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-                }
-
                 if (gamepad1.aWasPressed()) {
                     speedPercentage = Math.min(1.0, speedPercentage + SPEED_STEP);
                 } else if (gamepad1.bWasPressed()) {
@@ -68,26 +51,21 @@ public class MotorVelocityTuner extends LinearOpMode {
                     speedPercentage = 0.0;
                 }
 
-                DcMotorEx selectedMotor = motors.get(currentMotorIndex);
-                double maxTicksPerSecond =
-                        selectedMotor.getMotorType().getAchieveableMaxTicksPerSecond();
-                double targetVelocity = speedPercentage * maxTicksPerSecond;
-                selectedMotor.setVelocity(targetVelocity);
+                double targetRpm = speedPercentage * maxRpm;
+                motor.setVelocity(targetRpm * ticksPerRev / 60.0);
 
-                telemetry.addData("Selected Motor", motorNames.get(currentMotorIndex));
+                telemetry.addData("Motor", TurretConstants.LAUNCHER_MOTOR_NAME);
                 telemetry.addData("Target Speed", "%.0f%%", speedPercentage * 100);
-                telemetry.addData("Target Velocity", "%.0f ticks/s", targetVelocity);
+                telemetry.addData("Target Velocity", "%.0f RPM", targetRpm);
                 telemetry.addData(
-                        "Current Motor Velocity",
-                        "%.1f ticks/s",
-                        selectedMotor.getVelocity());
-                telemetry.addLine("D-pad Up/Down: select motor | A/B: +/- 5% | X: stop");
+                        "Current Velocity",
+                        "%.1f RPM",
+                        motor.getVelocity() * 60.0 / ticksPerRev);
+                telemetry.addLine("A/B: +/- 5% | X: stop");
                 telemetry.update();
             }
         } finally {
-            for (DcMotorEx motor : motors) {
-                motor.setPower(0);
-            }
+            motor.setPower(0);
         }
     }
 }

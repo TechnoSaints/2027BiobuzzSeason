@@ -8,16 +8,13 @@ public class FieldConstants {
 
     // Estimated poses in inches, using the lower-left field corner as (0, 0).
     public static final Pose bottomLeftStartPose = new Pose(7.5, 8, Math.toRadians(90));
-    public static final Pose redUpStartPose = new Pose(54.25, 8, Math.toRadians(270));
-    public static final Pose redUpStartShortCornerShootPose = new Pose(15, 14, Math.toRadians(45));
-    public static final Pose redUpStartStraightShootPose = new Pose(54.25, 14, Math.toRadians(270));
-    public static final Pose redGardenSetupPose =
-            new Pose(36, 12, Math.toRadians(180));
+    public static final Pose redUpStartPose = new Pose(7.5, 14.75, Math.toRadians(270));
     public static final Pose redGardenIntakePose =
-            new Pose(12, 12, Math.toRadians(180));
+            new Pose(7.5, 8, Math.toRadians(270));
+    public static final Pose redParkSetupPose =
+            new Pose(18, 46.75, Math.toRadians(0));
     public static final Pose redParkPose =
             new Pose(12, 94.75, Math.toRadians(0));
-
     public static final Pose redSideWallFlowerSetupPose =
             new Pose(36.0, 46.75, Math.toRadians(180));
     public static final Pose redSideWallFlowerPickupPose =
@@ -31,21 +28,6 @@ public class FieldConstants {
     public static Pose redUpStartCellPose = new Pose(58.75, 52.75);
     public static final Pose redOppositeUpStartCellPose = new Pose(58.75, 88.75);
     public static final Pose blueUpStartPose = mirrorForBlueAlliance(redUpStartPose);
-    public static final Pose blueAudienceStraightShootPose = mirrorForBlueAlliance(redUpStartStraightShootPose);
-    public static final Pose blueGardenSetupPose =
-            mirrorForBlueAlliance(redGardenSetupPose);
-    public static final Pose blueGardenIntakePose =
-            mirrorForBlueAlliance(redGardenIntakePose);
-    public static final Pose blueParkPose =
-            mirrorForBlueAlliance(redParkPose);
-    public static final Pose blueSideWallFlowerPickupPose =
-            mirrorForBlueAlliance(redSideWallFlowerPickupPose);
-    public static final Pose blueSideWallFlowerSetupPose =
-            mirrorForBlueAlliance(redSideWallFlowerSetupPose);
-    public static final Pose blueBackWallFlowerSetupPose =
-            mirrorForBlueAlliance(redBackWallFlowerSetupPose);
-    public static final Pose blueBackWallFlowerPickupPose =
-            mirrorForBlueAlliance(redBackWallFlowerPickupPose);
     public static final Pose blueAudienceCellPose = mirrorForBlueAlliance(redUpStartCellPose);
     public static final Pose blueOppositeAudienceCellPose =
             mirrorForBlueAlliance(redOppositeUpStartCellPose);

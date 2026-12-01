@@ -1,15 +1,24 @@
 package org.firstinspires.ftc.teamcode.opmode.auto;
 
 import org.firstinspires.ftc.teamcode.common.Bot;
+import org.firstinspires.ftc.teamcode.common.constants.Paths;
 
 public abstract class OneTipBase extends AllianceAutoOpMode {
     private static final long SHOOT_DURATION_NANOS = 3_000_000_000L;
-    private static final long INTAKE_WAIT_NANOS = 2_000_000_000L;
+    private static final long INTAKE_WAIT_NANOS = 1_000_000_000L;
     private static final long CELL_CHECK_WAIT_NANOS = 2_000_000_000L;
 
     private enum State {
         WAIT_FOR_INITIAL_FLYWHEEL,
         INITIAL_SHOOT,
+        MOVE_TO_GARDEN_INTAKE,
+        WAIT_AT_GARDEN_INTAKE,
+        MOVE_TO_UP_START,
+        WAIT_BEFORE_CELL_CHECK,
+        CHECK_CELL,
+        WAIT_FOR_FINAL_FLYWHEEL,
+        FINAL_SHOOT,
+        MOVE_TO_PARK,
         DONE
     }
 
@@ -41,12 +50,11 @@ public abstract class OneTipBase extends AllianceAutoOpMode {
                         bot.runKickerForward();
                         if (System.nanoTime() - shootStartedAt >= SHOOT_DURATION_NANOS) {
                             bot.stopKicker();
-                            bot.stopDrive();
-                            state = State.DONE;
+                            bot.followPath(Paths.redUpStartToGardenIntake, false);
+                            state = State.MOVE_TO_GARDEN_INTAKE;
                         }
                         break;
 
-                    /*
                     case MOVE_TO_GARDEN_INTAKE:
                         if (!bot.isBusy()) {
                             bot.stopDrive();
@@ -58,13 +66,13 @@ public abstract class OneTipBase extends AllianceAutoOpMode {
                     case WAIT_AT_GARDEN_INTAKE:
                         if (System.nanoTime() - intakeWaitStartedAt >= INTAKE_WAIT_NANOS) {
                             bot.followPath(
-                                    Paths.redGardenIntakeToUpStartShortCornerShoot,
+                                    Paths.redGardenIntakeToUpStart,
                                     false);
-                            state = State.MOVE_TO_SHORT_CORNER_SHOOT;
+                            state = State.MOVE_TO_UP_START;
                         }
                         break;
 
-                    case MOVE_TO_SHORT_CORNER_SHOOT:
+                    case MOVE_TO_UP_START:
                         if (!bot.isBusy()) {
                             bot.stopDrive();
                             cellCheckWaitStartedAt = System.nanoTime();
@@ -83,7 +91,7 @@ public abstract class OneTipBase extends AllianceAutoOpMode {
                         if (bot.isClosestColorMatchedCellUp()) {
                             state = State.WAIT_FOR_FINAL_FLYWHEEL;
                         } else {
-                            bot.followPath(Paths.redUpStartShortCornerShootToPark, false);
+                            bot.followPath(Paths.redUpStartToParkSetupToPark, false);
                             state = State.MOVE_TO_PARK;
                         }
                         break;
@@ -99,7 +107,7 @@ public abstract class OneTipBase extends AllianceAutoOpMode {
                         bot.runKickerForward();
                         if (System.nanoTime() - shootStartedAt >= SHOOT_DURATION_NANOS) {
                             bot.stopKicker();
-                            bot.followPath(Paths.redUpStartShortCornerShootToPark, false);
+                            bot.followPath(Paths.redUpStartToParkSetupToPark, false);
                             state = State.MOVE_TO_PARK;
                         }
                         break;
@@ -110,7 +118,6 @@ public abstract class OneTipBase extends AllianceAutoOpMode {
                             state = State.DONE;
                         }
                         break;
-                    */
 
                     default:
                         state = State.DONE;

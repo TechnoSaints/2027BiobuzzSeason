@@ -4,19 +4,23 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
+
+import org.firstinspires.ftc.teamcode.common.constants.RobotConstants.TurretConstants;
 
 @TeleOp(name = "Flywheel Tuner", group = "Tuner")
 public class FlywheelTuner extends OpMode{
 
-    public DcMotorEx flywheel;
-    public double highVelocity = 1500;
-    public double lowVelocity = 750;
-    double curTargetVelocity = highVelocity;
+    private static final double TICKS_PER_SECOND_PER_RPM =
+            TurretConstants.LAUNCHER_ENCODER_TICKS_PER_REV / 60.0;
 
-    double F = 0;
-    double P = 0;
+    public DcMotorEx flywheel;
+    public double highVelocity = 3500;
+    public double lowVelocity = 2500;
+    double curTargetVelocity = lowVelocity;
+
+    double F = TurretConstants.LAUNCHER_VELOCITY_F;
+    double P = TurretConstants.LAUNCHER_VELOCITY_P;
 
     double[] stepSizes = {10.0,1.0, 0.1, 0.01, 0.001};
     int stepIndex = 1;
@@ -24,11 +28,12 @@ public class FlywheelTuner extends OpMode{
 
     @Override
     public void init() {
-        flywheel = hardwareMap.get(DcMotorEx.class, "turretLauncher");
+        flywheel = hardwareMap.get(DcMotorEx.class, TurretConstants.LAUNCHER_MOTOR_NAME);
         flywheel.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        flywheel.setDirection(DcMotorSimple.Direction.FORWARD);
+        flywheel.setDirection(TurretConstants.LAUNCHER_MOTOR_DIRECTION);
 
-        PIDFCoefficients pidfCoefficients = new PIDFCoefficients(P,0,0,F);
+        PIDFCoefficients pidfCoefficients = new PIDFCoefficients(
+                P, TurretConstants.LAUNCHER_VELOCITY_I, TurretConstants.LAUNCHER_VELOCITY_D, F);
         flywheel.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidfCoefficients);
         telemetry.addLine("Init Complete");
     }
@@ -38,12 +43,10 @@ public class FlywheelTuner extends OpMode{
         //Set Target Velocity
         //Update Telemetry
 
-        if (gamepad1.yWasPressed()){
-            if (curTargetVelocity == highVelocity){
-                curTargetVelocity = lowVelocity;
-            } else {
-                curTargetVelocity = highVelocity;
-            }
+        if (gamepad1.leftBumperWasPressed()) {
+            curTargetVelocity = lowVelocity;
+        } else if (gamepad1.rightBumperWasPressed()) {
+            curTargetVelocity = highVelocity;
         }
 
         if (gamepad1.bWasPressed()) {
@@ -63,16 +66,17 @@ public class FlywheelTuner extends OpMode{
         }
 
         //Set new
-        PIDFCoefficients pidfCoefficients = new PIDFCoefficients(P,0,0,F);
+        PIDFCoefficients pidfCoefficients = new PIDFCoefficients(
+                P, TurretConstants.LAUNCHER_VELOCITY_I, TurretConstants.LAUNCHER_VELOCITY_D, F);
         flywheel.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidfCoefficients);
-        flywheel.setVelocity(curTargetVelocity);
+        flywheel.setVelocity(curTargetVelocity * TICKS_PER_SECOND_PER_RPM);
 
-        double curVelocity = flywheel.getVelocity();
+        double curVelocity = flywheel.getVelocity() / TICKS_PER_SECOND_PER_RPM;
         double error = curTargetVelocity-curVelocity;
 
-        telemetry.addData("Target Velocity", curTargetVelocity);
-        telemetry.addData("Current Velocity", "%.2f", curVelocity);
-        telemetry.addData("Error", "%.2f", error);
+        telemetry.addData("Target Velocity (RPM)", "%.0f", curTargetVelocity);
+        telemetry.addData("Current Velocity (RPM)", "%.2f", curVelocity);
+        telemetry.addData("Error (RPM)", "%.2f", error);
         telemetry.addLine("-----------------");
         telemetry.addData("Tuning P", "%.4f (D-Pad U/D)", P);
         telemetry.addData("Tuning F", "%.4f (D-Pad L/R)", F);

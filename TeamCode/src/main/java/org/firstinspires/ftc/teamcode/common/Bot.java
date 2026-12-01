@@ -10,7 +10,8 @@ import com.qualcomm.robotcore.util.Range;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.common.components.AprilTagCamera;
 import org.firstinspires.ftc.teamcode.common.components.Component;
-import org.firstinspires.ftc.teamcode.common.components.IntakeFeeder;
+import org.firstinspires.ftc.teamcode.common.components.FlowerManager;
+import org.firstinspires.ftc.teamcode.common.components.Intake;
 import org.firstinspires.ftc.teamcode.common.components.Turret;
 import org.firstinspires.ftc.teamcode.common.constants.FieldConstants;
 import org.firstinspires.ftc.teamcode.common.constants.RobotConstants;
@@ -24,7 +25,8 @@ public class Bot extends Component {
     }
 
     private final Alliance alliance;
-    private final IntakeFeeder intakeFeeder;
+    private final Intake intake;
+    private final FlowerManager flowerManager;
     /*
     private final FlowerBar flowerBar;
     */
@@ -32,7 +34,6 @@ public class Bot extends Component {
     private final Follower follower;
     private final OpMode opMode;
     private boolean autoAimEnabled;
-    private boolean kickerForwardRequested;
     private boolean hasLauncherTargetRpm;
     private double aimTrimX;
     private double flywheelTrimRpm;
@@ -54,15 +55,10 @@ public class Bot extends Component {
 
         this.alliance = alliance;
         this.opMode = opMode;
-        intakeFeeder = new IntakeFeeder(opMode.hardwareMap, telemetry);
-        /*
-        flowerBar = new FlowerBar(opMode.hardwareMap, telemetry);
-        */
+        intake = new Intake(opMode.hardwareMap, telemetry);
+        flowerManager = new FlowerManager(opMode.hardwareMap, telemetry);
+        flowerManager.start();
         turret = new Turret(opMode.hardwareMap, telemetry);
-        /*
-        intakeSensor = opMode.hardwareMap.get(DistanceSensor.class, "intakeSensor");
-        kickerSensor = opMode.hardwareMap.get(DistanceSensor.class, "kickerSensor");
-        */
         follower = Constants.create(opMode.hardwareMap);
         follower.setPose(initialPose);
     }
@@ -71,16 +67,36 @@ public class Bot extends Component {
         return alliance;
     }
 
-    public void runIntakeFeederForward(double powerProportion) {
-        intakeFeeder.runForward(powerProportion);
+    public void runIntakeForward(double powerProportion) {
+        intake.runForward(powerProportion);
     }
 
-    public void runIntakeFeederReverse(double powerProportion) {
-        intakeFeeder.runReverse(powerProportion);
+    public void runIntakeReverse(double powerProportion) {
+        intake.runReverse(powerProportion);
     }
 
-    public void stopIntakeFeeder() {
-        intakeFeeder.stop();
+    public void stopIntake() {
+        intake.stop();
+    }
+
+    public void setFlowerPosition(double position) {
+        flowerManager.setPosition(position);
+    }
+
+    public void startFlower() {
+        flowerManager.start();
+    }
+
+    public void storeFlower() {
+        flowerManager.store();
+    }
+
+    public void downFlower() {
+        flowerManager.down();
+    }
+
+    public double getFlowerPosition() {
+        return flowerManager.getPosition();
     }
 
     public void setLauncherPower(double power) {
@@ -116,18 +132,15 @@ public class Bot extends Component {
     }
 
     public boolean runKickerForward() {
-        kickerForwardRequested = true;
-        updateKickerGate();
+        turret.runKickerForward();
         return isLauncherAtTargetVelocity();
     }
 
     public void runKickerReverse() {
-        kickerForwardRequested = false;
         turret.runKickerReverse();
     }
 
     public void stopKicker() {
-        kickerForwardRequested = false;
         turret.stopKicker();
     }
 
@@ -316,18 +329,6 @@ public class Bot extends Component {
         updateStationaryState();
         if (autoAimEnabled) {
             updateTurretAutoAim();
-        }
-        updateKickerGate();
-    }
-
-    private void updateKickerGate() {
-        if (!kickerForwardRequested) {
-            return;
-        }
-        if (isLauncherAtTargetVelocity()) {
-            turret.runKickerForward();
-        } else {
-            turret.stopKicker();
         }
     }
 

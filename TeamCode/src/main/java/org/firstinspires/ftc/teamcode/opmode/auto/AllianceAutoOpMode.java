@@ -40,6 +40,8 @@ public abstract class AllianceAutoOpMode extends LinearOpMode {
             stopBot();
             return false;
         }
+        bot.storeFlower();
+        bot.runIntakeForward(1.0);
         return true;
     }
 

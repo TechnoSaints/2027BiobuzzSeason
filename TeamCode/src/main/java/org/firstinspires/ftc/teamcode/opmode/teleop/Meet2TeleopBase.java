@@ -53,6 +53,7 @@ public abstract class Meet2TeleopBase extends LinearOpMode {
                 return;
             }
 
+            bot.storeFlower();
             bot.startTeleopDrive();
             while (opModeIsActive()) {
                 bot.setDrivePowers(
@@ -82,11 +83,11 @@ public abstract class Meet2TeleopBase extends LinearOpMode {
                 relocalizeComboWasPressed = relocalizeComboPressed;
 
                 if (gamepad1.crossWasPressed()) {
-                    bot.runIntakeFeederForward(1.0);
+                    bot.runIntakeForward(1.0);
                 } else if (gamepad1.circleWasPressed()) {
-                    bot.stopIntakeFeeder();
+                    bot.stopIntake();
                 } else if (gamepad1.triangleWasPressed()) {
-                    bot.runIntakeFeederReverse(1.0);
+                    bot.runIntakeReverse(1.0);
                 }
 
                 if (gamepad1.right_trigger > TRIGGER_THRESHOLD) {
@@ -108,7 +109,7 @@ public abstract class Meet2TeleopBase extends LinearOpMode {
             }
         } finally {
             bot.stopDrive();
-            bot.stopIntakeFeeder();
+            bot.stopIntake();
             bot.stopKicker();
             bot.stopLauncher();
             bot.stopAprilTagCamera();
@@ -154,8 +155,8 @@ public abstract class Meet2TeleopBase extends LinearOpMode {
         telemetry.addData("Relocalization", relocalizationStatus);
         telemetry.addData("Flywheel Current", "%.0f RPM", bot.getLauncherRpm());
         telemetry.addData(
-                "Kicker Gate",
-                bot.isLauncherAtTargetVelocity() ? "READY" : "WAITING FOR RPM");
+                "Flywheel at speed",
+                bot.isLauncherAtTargetVelocity() ? "YES" : "NO");
         telemetry.update();
     }
 }

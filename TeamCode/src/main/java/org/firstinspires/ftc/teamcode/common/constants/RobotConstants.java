@@ -40,36 +40,24 @@ public class RobotConstants {
 
     // Intake-specific constants
     public static class Intake {
-        public static final String Flower_Servo_Name = "flowerServo";
+        public static final String Flower_Servo_Name = "flowerPower";
         
         // Power levels for different intake actions
         public static double maxMovePower = 1.0;
         public static double stopPower = 0.0;
         public static double lockPower = 0.98;
-        public static final double FLOWER_STORE_POSITION = 1.0;
-        public static final double FLOWER_INTAKE_POSITION = 0.31;
-    }
+        public static final double FLOWER_START_POSITION = 0.0;
+        public static final double FLOWER_STORE_POSITION = 0.08;
+        public static final double FLOWER_DOWN_POSITION = 0.33;
 
-    /** One 435 RPM motor shared by the intake and feeder mechanisms. */
-    public static class IntakeFeeder {
-        public static final String MOTOR_NAME = "feeder";
+        public static final String MOTOR_NAME = "intake";
         public static final DcMotorSimple.Direction MOTOR_DIRECTION =
                 DcMotorSimple.Direction.REVERSE;
         public static final double MOTOR_RATED_RPM = 1150.0;
     }
 
-    public static class Feeder {
-        // Power levels for different intake actions
-        public static double maxMovePower = 1.0;
-        public static double stopPower = 0.0;
-        public static double lockPower = 0.98;
-        public static final String FEEDER_GATE_NAME = "gate";
-        public static final double FEEDER_GATE_CLOSED_POSITION = 0.0;
-        public static final double FEEDER_GATE_OPEN_POSITION = 1.0;
-    }
-
     public static class LimelightConstants {
-        public static final String LIMELIGHT_NAME = "limelight-pollen";
+        public static final String LIMELIGHT_NAME = "limelight";
         public static final int LIMELIGHT_PIPELINE = 0;
         public static final int FIRST_CELL_TAG_ID = 30;
         public static final int LAST_CELL_TAG_ID = 45;
@@ -89,30 +77,30 @@ public class RobotConstants {
     }
 
     public static class TurretConstants {
-        public static final String LAUNCHER_MOTOR_NAME = "turretLauncher";
-        public static final String KICKER_MOTOR_NAME = "turretKicker";
+        public static final String LAUNCHER_MOTOR_NAME = "flywheel";
+        public static final String KICKER_MOTOR_NAME = "kicker";
         public static final String AIM_SERVO_NAME = "turretAim";
         public static final DcMotorSimple.Direction LAUNCHER_MOTOR_DIRECTION =
-                DcMotorSimple.Direction.FORWARD;
+                DcMotorSimple.Direction.REVERSE;
         public static final DcMotorSimple.Direction KICKER_MOTOR_DIRECTION =
                 DcMotorSimple.Direction.REVERSE;
         public static final double LAUNCHER_RATED_RPM = 6000.0;
         public static final double KICKER_RATED_RPM = 1150.0;
-        public static final double KICKER_POWER_PROPORTION = 0.6;
+        public static final double KICKER_POWER_PROPORTION = 1.0;
         public static final double LAUNCHER_ENCODER_TICKS_PER_REV = 28.0;
         public static final double AIM_FORWARD_POSITION = 0.22;
         public static final double AIM_SERVO_RANGE_DEGREES = 355.0;
         public static final double AIM_SERVO_PWM_MIN_MICROSECONDS = 500.0;
         public static final double AIM_SERVO_PWM_MAX_MICROSECONDS = 2500.0;
-        public static final double LAUNCHER_NEAR_DISTANCE_INCHES = 24.0;
-        public static final double LAUNCHER_FAR_DISTANCE_INCHES = 72;
-        public static final double LAUNCHER_NEAR_RPM = 3750.0;
-        public static final double LAUNCHER_FAR_RPM = 4500.0;
+        public static final double LAUNCHER_NEAR_DISTANCE_INCHES = 36.0;
+        public static final double LAUNCHER_FAR_DISTANCE_INCHES = 78.0;
+        public static final double LAUNCHER_NEAR_RPM = 2900.0;
+        public static final double LAUNCHER_FAR_RPM = 3500.0;
         public static final double FLYWHEEL_VELOCITY_TOLERANCE_PERCENT = 0.05;
-        public static final double LAUNCHER_VELOCITY_P = 235.80;
+        public static final double LAUNCHER_VELOCITY_P = 29.00;
         public static final double LAUNCHER_VELOCITY_I = 0.0;
         public static final double LAUNCHER_VELOCITY_D = 0.0;
-        public static final double LAUNCHER_VELOCITY_F = 12.348;
+        public static final double LAUNCHER_VELOCITY_F = 13.000;
     }
 
 }
