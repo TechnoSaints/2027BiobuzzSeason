@@ -17,11 +17,6 @@ public class Turret extends Component {
     private final DcMotorEx launcherMotor;
     private final DcMotorEx kickerMotor;
     private final ServoImplEx aimServo;
-    private final SoftwarePidfController launcherController = new SoftwarePidfController(
-            RobotConstants.TurretConstants.LAUNCHER_PID_P,
-            RobotConstants.TurretConstants.LAUNCHER_PID_I,
-            RobotConstants.TurretConstants.LAUNCHER_PID_D,
-            RobotConstants.TurretConstants.LAUNCHER_PID_F);
     private double targetLauncherRpm;
     private boolean launcherVelocityControlEnabled;
     private double filteredLauncherRpm;
@@ -31,7 +26,12 @@ public class Turret extends Component {
         launcherMotor = hardwareMap.get(
                 DcMotorEx.class, RobotConstants.TurretConstants.LAUNCHER_MOTOR_NAME);
         launcherMotor.setDirection(RobotConstants.TurretConstants.LAUNCHER_MOTOR_DIRECTION);
-        launcherMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        launcherMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        launcherMotor.setVelocityPIDFCoefficients(
+                RobotConstants.TurretConstants.LAUNCHER_VELOCITY_P,
+                RobotConstants.TurretConstants.LAUNCHER_VELOCITY_I,
+                RobotConstants.TurretConstants.LAUNCHER_VELOCITY_D,
+                RobotConstants.TurretConstants.LAUNCHER_VELOCITY_F);
         filteredLauncherRpm = readLauncherRpm();
 
         kickerMotor = hardwareMap.get(
@@ -55,6 +55,8 @@ public class Turret extends Component {
         double maxRpm = RobotConstants.TurretConstants.LAUNCHER_RATED_RPM;
         targetLauncherRpm = Range.clip(rpm, -maxRpm, maxRpm);
         launcherVelocityControlEnabled = true;
+        launcherMotor.setVelocity(targetLauncherRpm
+                * RobotConstants.TurretConstants.LAUNCHER_ENCODER_TICKS_PER_REV / 60.0);
     }
 
     /** Returns the measured launcher speed in RPM. */
@@ -77,7 +79,6 @@ public class Turret extends Component {
     public void stopLauncher() {
         targetLauncherRpm = 0.0;
         launcherVelocityControlEnabled = false;
-        launcherController.reset();
         launcherMotor.setPower(0.0);
     }
 
@@ -121,14 +122,6 @@ public class Turret extends Component {
         double measuredLauncherRpm = readLauncherRpm();
         filteredLauncherRpm += VELOCITY_EMA_ALPHA
                 * (measuredLauncherRpm - filteredLauncherRpm);
-
-        if (!launcherVelocityControlEnabled) {
-            return;
-        }
-        launcherMotor.setPower(launcherController.calculatePower(
-                targetLauncherRpm,
-                filteredLauncherRpm,
-                RobotConstants.TurretConstants.LAUNCHER_RATED_RPM));
     }
 
     private double readLauncherRpm() {

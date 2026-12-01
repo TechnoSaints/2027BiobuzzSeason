@@ -6,7 +6,6 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Servo;
 
-import org.firstinspires.ftc.teamcode.common.components.SoftwarePidfController;
 import org.firstinspires.ftc.teamcode.common.constants.RobotConstants;
 
 @TeleOp(name = "Turret Tuner", group = "Tuner")
@@ -22,12 +21,12 @@ public class TurretTuner extends LinearOpMode {
                 Servo.class, RobotConstants.TurretConstants.AIM_SERVO_NAME);
 
         flywheel.setDirection(RobotConstants.TurretConstants.LAUNCHER_MOTOR_DIRECTION);
-        flywheel.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        SoftwarePidfController controller = new SoftwarePidfController(
-                RobotConstants.TurretConstants.LAUNCHER_PID_P,
-                RobotConstants.TurretConstants.LAUNCHER_PID_I,
-                RobotConstants.TurretConstants.LAUNCHER_PID_D,
-                RobotConstants.TurretConstants.LAUNCHER_PID_F);
+        flywheel.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        flywheel.setVelocityPIDFCoefficients(
+                RobotConstants.TurretConstants.LAUNCHER_VELOCITY_P,
+                RobotConstants.TurretConstants.LAUNCHER_VELOCITY_I,
+                RobotConstants.TurretConstants.LAUNCHER_VELOCITY_D,
+                RobotConstants.TurretConstants.LAUNCHER_VELOCITY_F);
         aimServo.setPosition(RobotConstants.TurretConstants.AIM_FORWARD_POSITION);
 
         telemetry.addLine("Turret Test initialized");
@@ -77,14 +76,9 @@ public class TurretTuner extends LinearOpMode {
                 }
                 servoPosition = Math.max(0.0, Math.min(1.0, servoPosition));
 
-                double targetRpm = targetVelocity * 60.0
-                        / RobotConstants.TurretConstants.LAUNCHER_ENCODER_TICKS_PER_REV;
+                flywheel.setVelocity(targetVelocity);
                 double currentRpm = flywheel.getVelocity() * 60.0
                         / RobotConstants.TurretConstants.LAUNCHER_ENCODER_TICKS_PER_REV;
-                flywheel.setPower(controller.calculatePower(
-                        targetRpm,
-                        currentRpm,
-                        RobotConstants.TurretConstants.LAUNCHER_RATED_RPM));
                 aimServo.setPosition(servoPosition);
 
                 double headingDegrees = (servoPosition

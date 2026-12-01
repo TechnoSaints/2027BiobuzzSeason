@@ -6,7 +6,6 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.util.Range;
 
-import org.firstinspires.ftc.teamcode.common.components.SoftwarePidfController;
 import org.firstinspires.ftc.teamcode.common.constants.RobotConstants;
 
 /**
@@ -27,7 +26,6 @@ public class ThroughputTuner extends OpMode {
     private DcMotorEx flywheel;
     private DcMotorEx kicker;
     private DcMotorEx intake;
-    private SoftwarePidfController flywheelController;
 
     private double flywheelVelocity = 0;
     private double kickerPower = 0;
@@ -38,12 +36,12 @@ public class ThroughputTuner extends OpMode {
     public void init() {
         flywheel = hardwareMap.get(DcMotorEx.class, "flywheel");
         flywheel.setDirection(RobotConstants.TurretConstants.LAUNCHER_MOTOR_DIRECTION);
-        flywheel.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        flywheelController = new SoftwarePidfController(
-                RobotConstants.TurretConstants.LAUNCHER_PID_P,
-                RobotConstants.TurretConstants.LAUNCHER_PID_I,
-                RobotConstants.TurretConstants.LAUNCHER_PID_D,
-                RobotConstants.TurretConstants.LAUNCHER_PID_F);
+        flywheel.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        flywheel.setVelocityPIDFCoefficients(
+                RobotConstants.TurretConstants.LAUNCHER_VELOCITY_P,
+                RobotConstants.TurretConstants.LAUNCHER_VELOCITY_I,
+                RobotConstants.TurretConstants.LAUNCHER_VELOCITY_D,
+                RobotConstants.TurretConstants.LAUNCHER_VELOCITY_F);
 
         kicker = hardwareMap.get(DcMotorEx.class, "kicker");
         kicker.setDirection(RobotConstants.TurretConstants.KICKER_MOTOR_DIRECTION);
@@ -86,10 +84,8 @@ public class ThroughputTuner extends OpMode {
         kickerPower = Range.clip(Math.round(kickerPower / POWER_STEP) * POWER_STEP, -1, 1);
         intakePower = Range.clip(Math.round(intakePower / POWER_STEP) * POWER_STEP, -1, 1);
 
-        double targetRpm = flywheelVelocity * 60.0 / ticksPerRev;
         double actualVelocity = flywheel.getVelocity();
-        double actualRpm = actualVelocity * 60.0 / ticksPerRev;
-        flywheel.setPower(flywheelController.calculatePower(targetRpm, actualRpm, maxRpm));
+        flywheel.setVelocity(flywheelVelocity);
         kicker.setPower(kickerPower);
         intake.setPower(intakePower);
 
