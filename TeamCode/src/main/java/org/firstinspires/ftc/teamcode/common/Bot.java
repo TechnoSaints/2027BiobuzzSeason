@@ -2,7 +2,6 @@ package org.firstinspires.ftc.teamcode.common;
 
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
-import com.pedropathing.math.Velocity;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.util.Range;
@@ -38,8 +37,9 @@ public class Bot extends Component {
     private double aimTrimX;
     private double flywheelTrimRpm;
     private double targetLauncherRpm;
+    private boolean firing;
+    private long fireStartedNanos;
     private AprilTagCamera aprilTagCamera;
-    private long robotStationarySinceNanos;
 
     public Bot(OpMode opMode, Telemetry telemetry, Alliance alliance, Pose initialPose) {
         super(telemetry);
@@ -61,6 +61,13 @@ public class Bot extends Component {
         turret = new Turret(opMode.hardwareMap, telemetry);
         follower = Constants.create(opMode.hardwareMap);
         follower.setPose(initialPose);
+        aprilTagCamera = new AprilTagCamera(opMode.hardwareMap);
+    }
+
+    public java.util.List<Integer> getVisibleCellTagIds() {
+        return aprilTagCamera == null
+                ? java.util.Collections.<Integer>emptyList()
+                : aprilTagCamera.getVisibleCellTagIds();
     }
 
     public Alliance getAlliance() {
@@ -99,14 +106,6 @@ public class Bot extends Component {
         return flowerManager.getPosition();
     }
 
-    public void setLauncherPower(double power) {
-        if (Double.isNaN(power) || Double.isInfinite(power)) {
-            throw new IllegalArgumentException("Launcher power must be finite.");
-        }
-        hasLauncherTargetRpm = false;
-        turret.setLauncherPower(power);
-    }
-
     public void setLauncherRpm(double rpm) {
         if (Double.isNaN(rpm) || Double.isInfinite(rpm)) {
             throw new IllegalArgumentException("Launcher speed must be finite.");
@@ -131,26 +130,36 @@ public class Bot extends Component {
         turret.stopLauncher();
     }
 
-    public boolean runKickerForward() {
+    /**
+     * Fires only if the flywheel is up to speed and no shot is in progress, by running the
+     * kicker forward for 1.5 seconds. Returns whether a shot was started.
+     */
+    public boolean fire() {
+        if (firing || !isLauncherAtTargetVelocity()) {
+            return false;
+        }
         turret.runKickerForward();
-        return isLauncherAtTargetVelocity();
+        fireStartedNanos = System.nanoTime();
+        firing = true;
+        return true;
+    }
+
+    public boolean isFiring() {
+        return firing;
     }
 
     public void runKickerReverse() {
+        firing = false;
         turret.runKickerReverse();
     }
 
     public void stopKicker() {
+        firing = false;
         turret.stopKicker();
     }
 
     public boolean isLauncherAtTargetVelocity() {
-        if (!hasLauncherTargetRpm || targetLauncherRpm <= 0.0) {
-            return false;
-        }
-        return Math.abs(turret.getLauncherRpm() - targetLauncherRpm)
-                <= targetLauncherRpm
-                * RobotConstants.TurretConstants.FLYWHEEL_VELOCITY_TOLERANCE_PERCENT;
+        return hasLauncherTargetRpm && turret.isLauncherAtTargetVelocity();
     }
 
     public void setTurretAimPosition(double position) {
@@ -233,36 +242,12 @@ public class Bot extends Component {
         follower.follow(path);
     }
 
-    public Pose getPose() {
-        return follower.pose();
+    public void setPose(Pose pose) {
+        follower.setPose(pose);
     }
 
-    /**
-     * Relocalizes Pedro from a visible cell AprilTag using Limelight MegaTag2.
-     * Returns true only when the robot and turret have been stationary for the
-     * required interval and a useful camera pose was received.
-     */
-    public boolean relocalizeWithLimelight() {
-        updateStationaryState();
-        long now = System.nanoTime();
-        long stationaryDuration =
-                RobotConstants.LimelightConstants.RELOCALIZE_STATIONARY_DURATION_NANOS;
-        if (now - robotStationarySinceNanos < stationaryDuration
-                || !turret.isAimStationaryFor(stationaryDuration)) {
-            return false;
-        }
-
-        if (aprilTagCamera == null) {
-            aprilTagCamera = new AprilTagCamera(opMode.hardwareMap);
-        }
-        Pose limelightPose = aprilTagCamera.update(follower.pose());
-        if (limelightPose == null) {
-            return false;
-        }
-
-        follower.setPose(limelightPose);
-        robotStationarySinceNanos = 0L;
-        return true;
+    public Pose getPose() {
+        return follower.pose();
     }
 
     /**
@@ -271,9 +256,8 @@ public class Bot extends Component {
      */
     public boolean isClosestColorMatchedCellUp() {
         if (aprilTagCamera == null) {
-            aprilTagCamera = new AprilTagCamera(opMode.hardwareMap);
+            return false;
         }
-        aprilTagCamera.update(follower.pose());
 
         Pose robotPose = follower.pose();
         Pose audienceCell = alliance == Alliance.BLUE
@@ -326,10 +310,17 @@ public class Bot extends Component {
     @Override
     public void update() {
         follower.update();
-        updateStationaryState();
+        if (aprilTagCamera != null) {
+            aprilTagCamera.update();
+        }
+        if (firing && System.nanoTime() - fireStartedNanos
+                >= RobotConstants.TurretConstants.KICKER_FIRE_DURATION_NANOS) {
+            stopKicker();
+        }
         if (autoAimEnabled) {
             updateTurretAutoAim();
         }
+        turret.update();
     }
 
     private void updateTurretAutoAim() {
@@ -370,28 +361,6 @@ public class Bot extends Component {
                 targetLauncherRpm + flywheelTrimRpm,
                 0.0,
                 turret.getMaxLauncherRpm()));
-    }
-
-    private boolean isRobotStationary() {
-        Velocity velocity = follower.velocity();
-        double linearSpeed = Math.hypot(velocity.vx, velocity.vy);
-        double maxLinearSpeed =
-                RobotConstants.LimelightConstants.RELOCALIZE_MAX_LINEAR_SPEED_INCHES_PER_SECOND;
-        double maxAngularSpeed = Math.toRadians(
-                RobotConstants.LimelightConstants
-                        .RELOCALIZE_MAX_ANGULAR_SPEED_DEGREES_PER_SECOND);
-        return linearSpeed <= maxLinearSpeed
-                && Math.abs(velocity.omega) <= maxAngularSpeed;
-    }
-
-    private void updateStationaryState() {
-        if (isRobotStationary()) {
-            if (robotStationarySinceNanos == 0L) {
-                robotStationarySinceNanos = System.nanoTime();
-            }
-        } else {
-            robotStationarySinceNanos = 0L;
-        }
     }
 
     private Pose applyAimTrim(Pose target) {

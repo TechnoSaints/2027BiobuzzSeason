@@ -12,25 +12,27 @@ import org.firstinspires.ftc.teamcode.common.constants.RobotConstants;
 
 /** Launcher turret with a 6000 RPM motor and an aim servo. */
 public class Turret extends Component {
-    private static final double AIM_POSITION_CHANGE_EPSILON = 0.0001;
+    private static final double VELOCITY_EMA_ALPHA = 2.0 / (3.0 + 1.0);
 
     private final DcMotorEx launcherMotor;
     private final DcMotorEx kickerMotor;
     private final ServoImplEx aimServo;
-    private double lastAimPosition;
-    private long aimPositionStableSinceNanos;
+    private final SoftwarePidfController launcherController = new SoftwarePidfController(
+            RobotConstants.TurretConstants.LAUNCHER_PID_P,
+            RobotConstants.TurretConstants.LAUNCHER_PID_I,
+            RobotConstants.TurretConstants.LAUNCHER_PID_D,
+            RobotConstants.TurretConstants.LAUNCHER_PID_F);
+    private double targetLauncherRpm;
+    private boolean launcherVelocityControlEnabled;
+    private double filteredLauncherRpm;
 
     public Turret(HardwareMap hardwareMap, Telemetry telemetry) {
         super(telemetry);
         launcherMotor = hardwareMap.get(
                 DcMotorEx.class, RobotConstants.TurretConstants.LAUNCHER_MOTOR_NAME);
         launcherMotor.setDirection(RobotConstants.TurretConstants.LAUNCHER_MOTOR_DIRECTION);
-        launcherMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        launcherMotor.setVelocityPIDFCoefficients(
-                RobotConstants.TurretConstants.LAUNCHER_VELOCITY_P,
-                RobotConstants.TurretConstants.LAUNCHER_VELOCITY_I,
-                RobotConstants.TurretConstants.LAUNCHER_VELOCITY_D,
-                RobotConstants.TurretConstants.LAUNCHER_VELOCITY_F);
+        launcherMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        filteredLauncherRpm = readLauncherRpm();
 
         kickerMotor = hardwareMap.get(
                 DcMotorEx.class, RobotConstants.TurretConstants.KICKER_MOTOR_NAME);
@@ -43,16 +45,6 @@ public class Turret extends Component {
         aimServo.setPwmRange(new PwmControl.PwmRange(
                 RobotConstants.TurretConstants.AIM_SERVO_PWM_MIN_MICROSECONDS,
                 RobotConstants.TurretConstants.AIM_SERVO_PWM_MAX_MICROSECONDS));
-        lastAimPosition = aimServo.getPosition();
-        aimPositionStableSinceNanos = System.nanoTime();
-    }
-
-    /** Sets launcher output from -1.0 to 1.0. */
-    public void setLauncherPower(double power) {
-        if (!Double.isFinite(power)) {
-            throw new IllegalArgumentException("Launcher power must be finite.");
-        }
-        launcherMotor.setPower(Range.clip(power, -1.0, 1.0));
     }
 
     /** Sets the launcher target speed in RPM. */
@@ -61,16 +53,21 @@ public class Turret extends Component {
             throw new IllegalArgumentException("Launcher speed must be finite.");
         }
         double maxRpm = RobotConstants.TurretConstants.LAUNCHER_RATED_RPM;
-        double clippedRpm = Range.clip(rpm, -maxRpm, maxRpm);
-        double ticksPerSecond = clippedRpm
-                * RobotConstants.TurretConstants.LAUNCHER_ENCODER_TICKS_PER_REV / 60.0;
-        launcherMotor.setVelocity(ticksPerSecond);
+        targetLauncherRpm = Range.clip(rpm, -maxRpm, maxRpm);
+        launcherVelocityControlEnabled = true;
     }
 
     /** Returns the measured launcher speed in RPM. */
     public double getLauncherRpm() {
-        return launcherMotor.getVelocity()
-                * 60.0 / RobotConstants.TurretConstants.LAUNCHER_ENCODER_TICKS_PER_REV;
+        return filteredLauncherRpm;
+    }
+
+    /** Returns whether the filtered launcher speed is within 100 RPM of its positive target. */
+    public boolean isLauncherAtTargetVelocity() {
+        return launcherVelocityControlEnabled
+                && targetLauncherRpm > 0.0
+                && Math.abs(getLauncherRpm() - targetLauncherRpm)
+                <= RobotConstants.TurretConstants.LAUNCHER_VELOCITY_TOLERANCE_RPM;
     }
 
     public double getMaxLauncherRpm() {
@@ -78,6 +75,9 @@ public class Turret extends Component {
     }
 
     public void stopLauncher() {
+        targetLauncherRpm = 0.0;
+        launcherVelocityControlEnabled = false;
+        launcherController.reset();
         launcherMotor.setPower(0.0);
     }
 
@@ -98,18 +98,10 @@ public class Turret extends Component {
     public void setAimPosition(double position) {
         double clippedPosition = clampServoPosition(position);
         aimServo.setPosition(clippedPosition);
-        if (Math.abs(clippedPosition - lastAimPosition) > AIM_POSITION_CHANGE_EPSILON) {
-            lastAimPosition = clippedPosition;
-            aimPositionStableSinceNanos = System.nanoTime();
-        }
     }
 
     public double getAimPosition() {
         return aimServo.getPosition();
-    }
-
-    public boolean isAimStationaryFor(long durationNanos) {
-        return System.nanoTime() - aimPositionStableSinceNanos >= durationNanos;
     }
 
     private double clampServoPosition(double position) {
@@ -125,7 +117,22 @@ public class Turret extends Component {
     }
 
     @Override
-    protected void update() {
-        // The launcher and positional servos are controlled directly by their setters.
+    public void update() {
+        double measuredLauncherRpm = readLauncherRpm();
+        filteredLauncherRpm += VELOCITY_EMA_ALPHA
+                * (measuredLauncherRpm - filteredLauncherRpm);
+
+        if (!launcherVelocityControlEnabled) {
+            return;
+        }
+        launcherMotor.setPower(launcherController.calculatePower(
+                targetLauncherRpm,
+                filteredLauncherRpm,
+                RobotConstants.TurretConstants.LAUNCHER_RATED_RPM));
+    }
+
+    private double readLauncherRpm() {
+        return launcherMotor.getVelocity()
+                * 60.0 / RobotConstants.TurretConstants.LAUNCHER_ENCODER_TICKS_PER_REV;
     }
 }

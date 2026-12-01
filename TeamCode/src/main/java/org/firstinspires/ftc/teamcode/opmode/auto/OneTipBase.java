@@ -4,20 +4,17 @@ import org.firstinspires.ftc.teamcode.common.Bot;
 import org.firstinspires.ftc.teamcode.common.constants.Paths;
 
 public abstract class OneTipBase extends AllianceAutoOpMode {
-    private static final long SHOOT_DURATION_NANOS = 3_000_000_000L;
     private static final long INTAKE_WAIT_NANOS = 1_000_000_000L;
     private static final long CELL_CHECK_WAIT_NANOS = 2_000_000_000L;
 
     private enum State {
-        WAIT_FOR_INITIAL_FLYWHEEL,
-        INITIAL_SHOOT,
+        WAIT_FOR_FIRST_FLYWHEEL,
+        FIRST_SHOOT,
         MOVE_TO_GARDEN_INTAKE,
         WAIT_AT_GARDEN_INTAKE,
         MOVE_TO_UP_START,
-        WAIT_BEFORE_CELL_CHECK,
-        CHECK_CELL,
-        WAIT_FOR_FINAL_FLYWHEEL,
-        FINAL_SHOOT,
+        WAIT_FOR_SECOND_FLYWHEEL,
+        SECOND_SHOOT,
         MOVE_TO_PARK,
         DONE
     }
@@ -28,8 +25,7 @@ public abstract class OneTipBase extends AllianceAutoOpMode {
             return;
         }
 
-        State state = State.WAIT_FOR_INITIAL_FLYWHEEL;
-        long shootStartedAt = 0L;
+        State state = State.WAIT_FOR_FIRST_FLYWHEEL;
         long intakeWaitStartedAt = 0L;
         long cellCheckWaitStartedAt = 0L;
 
@@ -38,18 +34,14 @@ public abstract class OneTipBase extends AllianceAutoOpMode {
                 bot.update();
 
                 switch (state) {
-                    case WAIT_FOR_INITIAL_FLYWHEEL:
-                        if (bot.isLauncherAtTargetVelocity()) {
-                            bot.runKickerForward();
-                            shootStartedAt = System.nanoTime();
-                            state = State.INITIAL_SHOOT;
+                    case WAIT_FOR_FIRST_FLYWHEEL:
+                        if (bot.fire()) {
+                            state = State.FIRST_SHOOT;
                         }
                         break;
 
-                    case INITIAL_SHOOT:
-                        bot.runKickerForward();
-                        if (System.nanoTime() - shootStartedAt >= SHOOT_DURATION_NANOS) {
-                            bot.stopKicker();
+                    case FIRST_SHOOT:
+                        if (!bot.isFiring()) {
                             bot.followPath(Paths.redUpStartToGardenIntake, false);
                             state = State.MOVE_TO_GARDEN_INTAKE;
                         }
@@ -76,37 +68,18 @@ public abstract class OneTipBase extends AllianceAutoOpMode {
                         if (!bot.isBusy()) {
                             bot.stopDrive();
                             cellCheckWaitStartedAt = System.nanoTime();
-                            state = State.WAIT_BEFORE_CELL_CHECK;
+                            state = State.WAIT_FOR_SECOND_FLYWHEEL;
                         }
                         break;
 
-                    case WAIT_BEFORE_CELL_CHECK:
-                        if (System.nanoTime() - cellCheckWaitStartedAt
-                                >= CELL_CHECK_WAIT_NANOS) {
-                            state = State.CHECK_CELL;
+                    case WAIT_FOR_SECOND_FLYWHEEL:
+                        if (bot.fire()) {
+                            state = State.SECOND_SHOOT;
                         }
                         break;
 
-                    case CHECK_CELL:
-                        if (bot.isClosestColorMatchedCellUp()) {
-                            state = State.WAIT_FOR_FINAL_FLYWHEEL;
-                        } else {
-                            bot.followPath(Paths.redUpStartToParkSetupToPark, false);
-                            state = State.MOVE_TO_PARK;
-                        }
-                        break;
-
-                    case WAIT_FOR_FINAL_FLYWHEEL:
-                        if (bot.runKickerForward()) {
-                            shootStartedAt = System.nanoTime();
-                            state = State.FINAL_SHOOT;
-                        }
-                        break;
-
-                    case FINAL_SHOOT:
-                        bot.runKickerForward();
-                        if (System.nanoTime() - shootStartedAt >= SHOOT_DURATION_NANOS) {
-                            bot.stopKicker();
+                    case SECOND_SHOOT:
+                        if (!bot.isFiring()) {
                             bot.followPath(Paths.redUpStartToParkSetupToPark, false);
                             state = State.MOVE_TO_PARK;
                         }

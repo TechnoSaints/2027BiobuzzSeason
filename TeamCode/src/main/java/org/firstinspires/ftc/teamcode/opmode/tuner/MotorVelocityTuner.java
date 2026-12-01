@@ -4,8 +4,8 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
+import org.firstinspires.ftc.teamcode.common.components.SoftwarePidfController;
 import org.firstinspires.ftc.teamcode.common.constants.RobotConstants.TurretConstants;
 
 @TeleOp(name = "Motor Velocity Tuner", group = "Tuner")
@@ -16,13 +16,12 @@ public class MotorVelocityTuner extends LinearOpMode {
     public void runOpMode() {
         DcMotorEx motor = hardwareMap.get(DcMotorEx.class, TurretConstants.LAUNCHER_MOTOR_NAME);
         motor.setDirection(TurretConstants.LAUNCHER_MOTOR_DIRECTION);
-        motor.setPIDFCoefficients(
-                DcMotor.RunMode.RUN_USING_ENCODER,
-                new PIDFCoefficients(
-                        TurretConstants.LAUNCHER_VELOCITY_P,
-                        TurretConstants.LAUNCHER_VELOCITY_I,
-                        TurretConstants.LAUNCHER_VELOCITY_D,
-                        TurretConstants.LAUNCHER_VELOCITY_F));
+        motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        SoftwarePidfController controller = new SoftwarePidfController(
+                TurretConstants.LAUNCHER_PID_P,
+                TurretConstants.LAUNCHER_PID_I,
+                TurretConstants.LAUNCHER_PID_D,
+                TurretConstants.LAUNCHER_PID_F);
 
         double ticksPerRev = TurretConstants.LAUNCHER_ENCODER_TICKS_PER_REV;
         double maxRpm = TurretConstants.LAUNCHER_RATED_RPM;
@@ -38,8 +37,6 @@ public class MotorVelocityTuner extends LinearOpMode {
         }
 
         double speedPercentage = 0.0;
-        motor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-
         try {
             while (opModeIsActive()) {
                 if (gamepad1.aWasPressed()) {
@@ -52,7 +49,8 @@ public class MotorVelocityTuner extends LinearOpMode {
                 }
 
                 double targetRpm = speedPercentage * maxRpm;
-                motor.setVelocity(targetRpm * ticksPerRev / 60.0);
+                double currentRpm = motor.getVelocity() * 60.0 / ticksPerRev;
+                motor.setPower(controller.calculatePower(targetRpm, currentRpm, maxRpm));
 
                 telemetry.addData("Motor", TurretConstants.LAUNCHER_MOTOR_NAME);
                 telemetry.addData("Target Speed", "%.0f%%", speedPercentage * 100);
@@ -60,7 +58,7 @@ public class MotorVelocityTuner extends LinearOpMode {
                 telemetry.addData(
                         "Current Velocity",
                         "%.1f RPM",
-                        motor.getVelocity() * 60.0 / ticksPerRev);
+                        currentRpm);
                 telemetry.addLine("A/B: +/- 5% | X: stop");
                 telemetry.update();
             }

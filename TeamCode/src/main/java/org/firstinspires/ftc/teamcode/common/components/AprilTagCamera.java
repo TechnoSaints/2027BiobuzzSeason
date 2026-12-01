@@ -1,15 +1,10 @@
 package org.firstinspires.ftc.teamcode.common.components;
 
-import com.pedropathing.math.Pose;
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
-import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
-import org.firstinspires.ftc.robotcore.external.navigation.Position;
 import org.firstinspires.ftc.teamcode.common.constants.RobotConstants;
 
 import java.util.ArrayList;
@@ -17,16 +12,11 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Reads cell AprilTags with a Limelight 3A and converts MegaTag2's field pose
- * into Pedro Pathing's inch/radian Pose.
- *
- * <p>Configure the Limelight's AprilTag field map and camera mounting pose in
- * its web interface. The map must use the same origin and axis directions as
- * Pedro. Enter the lens height and pitch from LimelightConstants there.</p>
+ * Reads which cell AprilTags a Limelight 3A currently sees. The Limelight must be
+ * configured with an AprilTag pipeline at LimelightConstants.LIMELIGHT_PIPELINE.
  */
 public final class AprilTagCamera {
     private final Limelight3A limelight;
-    private Pose latestPedroPose;
     private List<Integer> visibleCellTagIds = Collections.emptyList();
 
     public AprilTagCamera(HardwareMap hardwareMap) {
@@ -42,46 +32,14 @@ public final class AprilTagCamera {
         limelight.start();
     }
 
-    /**
-     * Updates MegaTag2 with the current Pedro heading and returns the camera's
-     * robot field pose, or null until a valid cell AprilTag result is available.
-     */
-    public Pose update(Pose currentPedroPose) {
-        if (currentPedroPose == null) {
-            throw new IllegalArgumentException("Current Pedro pose must be provided.");
-        }
-
-        latestPedroPose = null;
-        visibleCellTagIds = Collections.emptyList();
+    /** Refreshes the list of visible cell AprilTag IDs from the latest Limelight result. */
+    public void update() {
         LLResult result = limelight.getLatestResult();
         if (result == null || !result.isValid()) {
-            return null;
+            visibleCellTagIds = Collections.emptyList();
+            return;
         }
-
-        List<Integer> cellTagIds = findVisibleCellTags(result);
-        visibleCellTagIds = Collections.unmodifiableList(cellTagIds);
-        if (cellTagIds.isEmpty()
-                || !limelight.updateRobotOrientation(
-                Math.toDegrees(currentPedroPose.heading()))
-                || result.getBotposeTagCount() <= 0) {
-            return null;
-        }
-
-        Pose3D limelightPose = result.getBotpose_MT2();
-        Position positionInInches = limelightPose.getPosition().toUnit(DistanceUnit.INCH);
-        double x = positionInInches.x;
-        double y = positionInInches.y;
-        double heading = limelightPose.getOrientation().getYaw(AngleUnit.RADIANS);
-        if (!isFinite(x) || !isFinite(y) || !isFinite(heading)) {
-            return null;
-        }
-
-        latestPedroPose = new Pose(x, y, heading);
-        return latestPedroPose;
-    }
-
-    public Pose getLatestPedroPose() {
-        return latestPedroPose;
+        visibleCellTagIds = Collections.unmodifiableList(findVisibleCellTags(result));
     }
 
     public List<Integer> getVisibleCellTagIds() {
@@ -102,9 +60,5 @@ public final class AprilTagCamera {
             }
         }
         return ids;
-    }
-
-    private boolean isFinite(double value) {
-        return !Double.isNaN(value) && !Double.isInfinite(value);
     }
 }

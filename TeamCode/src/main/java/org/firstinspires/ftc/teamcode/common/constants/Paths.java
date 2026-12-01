@@ -36,6 +36,28 @@ public class Paths {
                                             FieldConstants.redParkSetupPose,
                                             FieldConstants.redParkPose)),
                     java.util.Collections.emptyList());
+    private static final Line RED_PARK_SETUP_TO_DOWN_START = new Line(
+            FieldConstants.redParkSetupPose,
+            FieldConstants.redDownStartPose);
+    private static final CompoundCurve RED_UP_START_TO_DOWN_START_CURVE = new CompoundCurve(
+            Arrays.asList(RED_START_TO_PARK_SETUP, RED_PARK_SETUP_TO_DOWN_START));
+    private static final double RED_DOWN_START_PARK_SETUP_COMPLETION =
+            RED_START_TO_PARK_SETUP.length() / RED_UP_START_TO_DOWN_START_CURVE.length();
+    public static final Path redUpStartToParkSetupToDownStart =
+            new AtomicPath(
+                    RED_UP_START_TO_DOWN_START_CURVE,
+                    Interpolator.piecewise()
+                            .until(
+                                    RED_DOWN_START_PARK_SETUP_COMPLETION,
+                                    Interpolator.linear(
+                                            FieldConstants.redUpStartPose,
+                                            FieldConstants.redParkSetupPose))
+                            .until(
+                                    1.0,
+                                    Interpolator.linear(
+                                            FieldConstants.redParkSetupPose,
+                                            FieldConstants.redDownStartPose)),
+                    java.util.Collections.emptyList());
     public static final Path redUpStartToGardenIntake =
             new AtomicPath(new Line(
                     FieldConstants.redUpStartPose,
