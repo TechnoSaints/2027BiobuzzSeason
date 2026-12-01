@@ -96,7 +96,7 @@ public class RobotConstants {
         public static final double LAUNCHER_FAR_RPM = 3500.0;
         public static final double LAUNCHER_VELOCITY_TOLERANCE_RPM = 100.0;
         /** Software PIDF gains; each term uses launcher speed normalized by rated RPM. */
-        public static final double LAUNCHER_PID_P = 0.8;
+        public static final double LAUNCHER_PID_P = 29.0;
         public static final double LAUNCHER_PID_I = 0.0;
         public static final double LAUNCHER_PID_D = 0.0;
         public static final double LAUNCHER_PID_F = 13.0;
