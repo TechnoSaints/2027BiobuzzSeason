@@ -49,7 +49,7 @@ public abstract class OneTipBase extends AllianceAutoOpMode {
                             bot.followPath(
                                     alliancePath(
                                             Paths.redUpStartToGardenIntake,
-                                            Paths.blueUpStartToGardenIntake),
+                                            ),
                                     false);
                             state = State.MOVE_TO_GARDEN_INTAKE;
                         }
@@ -67,8 +67,7 @@ public abstract class OneTipBase extends AllianceAutoOpMode {
                         if (System.nanoTime() - intakeWaitStartedAt >= INTAKE_WAIT_NANOS) {
                             bot.followPath(
                                     alliancePath(
-                                            Paths.gardenIntakePoseToGardenIntakeFinal,
-                                            Paths.blueGardenIntakePoseToGardenIntakeFinal),
+                                            Paths.gardenIntakePoseToGardenIntakeFinal),
                                     false);
                             state = State.MOVE_TO_SECOND_SHOOT;
                         }
@@ -100,8 +99,8 @@ public abstract class OneTipBase extends AllianceAutoOpMode {
                         if (!bot.isFiring()) {
                             bot.followPath(
                                     alliancePath(
-                                            Paths.redUpStartToParkSetupToPark,
-                                            Paths.blueUpStartToParkSetupToPark),
+                                            Paths.redUpStartToParkSetupToPark
+                                    ),
                                     false);
                             state = State.MOVE_TO_PARK;
                         }

@@ -19,7 +19,7 @@ public abstract class AllianceAutoOpMode extends LinearOpMode {
 
     protected abstract Bot.Alliance getAlliance();
 
-    protected final Path alliancePath(Path redPath, Path bluePath) {
+    protected final Path alliancePath(Path redPath) {
         return alliance == Bot.Alliance.BLUE ? bluePath : redPath;
     }
 
