@@ -14,6 +14,8 @@ public abstract class OneTipBase extends AllianceAutoOpMode {
         WAIT_FOR_SECOND_FLYWHEEL,
         SECOND_SHOOT,
         MOVE_TO_PARK,
+
+        MOVE_TO_SECOND_SHOOT,
         DONE
     }
 
@@ -24,7 +26,7 @@ public abstract class OneTipBase extends AllianceAutoOpMode {
         }
 
         bot.setLauncherRpmOverride(3500.0);
-        bot.setTurretAimDegrees(150);
+        bot.setTurretAimDegrees(190);
 
         State state = State.WAIT_FOR_FIRST_FLYWHEEL;
         long intakeWaitStartedAt = 0L;
@@ -35,7 +37,9 @@ public abstract class OneTipBase extends AllianceAutoOpMode {
 
                 switch (state) {
                     case WAIT_FOR_FIRST_FLYWHEEL:
-                        if (bot.fire()) {
+                        controlTimer.reset();
+                        if (bot.fire() && controlTimer.milliseconds() > 2000) {
+                            controlTimer.reset();
                             state = State.FIRST_SHOOT;
                         }
                         break;
@@ -60,6 +64,13 @@ public abstract class OneTipBase extends AllianceAutoOpMode {
                             bot.followPath(
                                     Paths.gardenIntakePoseToGardenIntakeFinal,
                                     false);
+                            state = State.MOVE_TO_SECOND_SHOOT;
+                        }
+                        break;
+
+                    case MOVE_TO_SECOND_SHOOT:
+                        bot.followPath(Paths.gardenIntakeFinalToShoot, false);
+                        if (!bot.isBusy()) {
                             state = State.MOVE_TO_UP_START;
                         }
                         break;
@@ -73,7 +84,8 @@ public abstract class OneTipBase extends AllianceAutoOpMode {
                         break;
 
                     case WAIT_FOR_SECOND_FLYWHEEL:
-                        if (bot.fire()) {
+                        controlTimer.reset();
+                        if (bot.fire() && controlTimer.milliseconds() > 2000) {
                             state = State.SECOND_SHOOT;
                         }
                         break;
