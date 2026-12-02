@@ -66,6 +66,7 @@ public abstract class OneTipBase extends AllianceAutoOpMode {
                             bot.stopDrive();
                             state = State.WAIT_FOR_SECOND_FLYWHEEL;
                         }
+
                         break;
 
                     case WAIT_FOR_SECOND_FLYWHEEL:

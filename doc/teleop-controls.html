@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2027 Biobuzz | TeleOp Controls</title>
+  <style>
+    @page { size: letter landscape; margin: 0; }
+    :root {
+      --navy: #101c31;
+      --ink: #18243a;
+      --muted: #64728a;
+      --line: #e2e8f0;
+      --paper: #f3f6fa;
+      --blue: #2874c8;
+      --red: #d6504b;
+      --gold: #f2b84b;
+      --green: #25866b;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: 11in; height: 8.5in; }
+    body {
+      background: var(--paper);
+      color: var(--ink);
+      font: 10.5px/1.35 "Arial", "Helvetica", sans-serif;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .page { width: 11in; height: 8.5in; padding: 0.34in 0.42in 0.28in; }
+    header {
+      height: 1.06in;
+      margin: -0.34in -0.42in 0.2in;
+      padding: 0.25in 0.42in 0.16in;
+      color: white;
+      background: var(--navy);
+      position: relative;
+      overflow: hidden;
+    }
+    header::after {
+      content: "";
+      position: absolute;
+      right: -0.1in;
+      top: -0.82in;
+      width: 3.2in;
+      height: 2.4in;
+      border: 0.09in solid rgba(242,184,75,.22);
+      border-radius: 50%;
+      transform: rotate(-18deg);
+    }
+    .eyebrow { color: #b6c8df; font-size: 8px; font-weight: 700; letter-spacing: 1.8px; text-transform: uppercase; }
+    h1 { margin: 3px 0 2px; font-size: 25px; line-height: 1.05; letter-spacing: -.5px; }
+    .subtitle { color: #c4cfde; font-size: 9px; }
+    .alliance { position: absolute; right: 0.47in; top: 0.31in; display: flex; gap: 7px; z-index: 1; }
+    .pill { border: 1px solid rgba(255,255,255,.32); border-radius: 12px; padding: 4px 9px; font-size: 8px; font-weight: 700; }
+    .pill.red { color: #ffc0bc; }
+    .pill.blue { color: #a9d2ff; }
+    .columns { display: grid; grid-template-columns: 1.14fr 0.86fr; gap: 0.18in; height: 6.63in; }
+    .stack { display: flex; flex-direction: column; gap: 0.14in; min-height: 0; }
+    .card { background: white; border: 1px solid var(--line); border-radius: 9px; padding: 11px 13px; box-shadow: 0 2px 6px rgba(20,35,55,.04); }
+    .teleop { height: 100%; }
+    .setup { height: 1.18in; }
+    .throughput { height: 3.02in; }
+    .turret { flex: 1; }
+    .section-title { display: flex; align-items: center; gap: 7px; margin: 0 0 7px; font-size: 14px; line-height: 1.1; font-weight: 700; color: var(--navy); }
+    .number { display: inline-flex; width: 19px; height: 19px; align-items: center; justify-content: center; border-radius: 6px; background: #e9f2fc; color: var(--blue); font-size: 9px; }
+    .tag { margin-left: auto; color: var(--muted); font-size: 7.5px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; }
+    .controller { border: 1px solid var(--line); border-radius: 7px; margin: 6px 0; padding: 7px 9px 5px; }
+    .controller-head { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; font-size: 9.5px; font-weight: 700; }
+    .g1 { color: var(--blue); }
+    .g2 { color: var(--green); }
+    .rows { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; }
+    .row { display: flex; align-items: baseline; gap: 5px; padding: 3px 0; border-top: 1px solid #f0f3f7; }
+    .key { flex: 0 0 auto; border: 1px solid #d6deea; border-bottom-width: 2px; border-radius: 4px; background: #f8fafc; padding: 1px 5px; color: #24334d; font-size: 8.5px; font-weight: 700; white-space: nowrap; }
+    .desc { color: #45536b; font-size: 9.5px; }
+    .note { margin-top: 7px; padding: 6px 8px; border-radius: 5px; background: #fff7e7; color: #715522; font-size: 8.5px; }
+    .setup-copy { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .setup-copy p { margin: 0; color: #45536b; font-size: 9px; }
+    .setup-copy strong { color: var(--ink); }
+    .small-note { color: var(--muted); font-size: 8px; }
+    .tuner-list { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; }
+    .tuner-row { padding: 4.5px 0; border-top: 1px solid #f0f3f7; }
+    .tuner-row .desc { display: block; margin-top: 2px; }
+    .step { display: inline-block; margin-top: 4px; border-radius: 4px; padding: 3px 6px; background: #f1f5fa; color: #53637b; font-size: 8px; }
+    .turret .section-title .number { background: #fff3df; color: #a86e12; }
+    footer { display: flex; justify-content: space-between; margin-top: 0.12in; color: var(--muted); font-size: 7.4px; }
+    footer strong { color: #33425a; }
+    @media print { .page { break-after: avoid; } }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <div class="eyebrow">2027 Biobuzz Season · Driver Reference</div>
+      <h1>TeleOp Controls</h1>
+      <div class="subtitle">Meet2Teleop · ThroughputTuner · Turret Tuner</div>
+      <div class="alliance"><span class="pill red">RED TELEOP</span><span class="pill blue">BLUE TELEOP</span></div>
+    </header>
+
+    <div class="columns">
+      <div class="stack">
+        <section class="card setup">
+          <h2 class="section-title"><span class="number">01</span> Before the match <span class="tag">Meet2Teleop</span></h2>
+          <div class="setup-copy">
+            <p><strong>Choose start pose (before Start):</strong> D-pad Left = configured alliance corner; D-pad Right = saved pose (only if available). Saved pose is preselected when available.</p>
+            <p><strong>Reset localization:</strong> Gamepad 1 Touchpad + Options resets pose to the configured alliance start corner. Both red and blue opmodes share the same controls.</p>
+          </div>
+        </section>
+
+        <section class="card teleop">
+          <h2 class="section-title"><span class="number">02</span> Match driving &amp; mechanisms <span class="tag">Meet2Teleop</span></h2>
+          <div class="controller">
+            <div class="controller-head g1">GAMEPAD 1 <span class="small-note">Drive, aim, intake &amp; shot</span></div>
+            <div class="rows">
+              <div class="row"><span class="key">Left stick</span><span class="desc">Drive: forward / back / strafe</span></div>
+              <div class="row"><span class="key">Right stick X</span><span class="desc">Turn</span></div>
+              <div class="row"><span class="key">D-pad</span><span class="desc">Creep drive at 25%; overrides sticks while held</span></div>
+              <div class="row"><span class="key">Left bumper</span><span class="desc">Toggle auto-aim</span></div>
+              <div class="row"><span class="key">X / Circle / Triangle</span><span class="desc">Intake forward / stop / reverse</span></div>
+              <div class="row"><span class="key">Right trigger</span><span class="desc">Fire once per press (&gt;25%)</span></div>
+              <div class="row"><span class="key">Left trigger</span><span class="desc">Reverse kicker while held (&gt;25%)</span></div>
+              <div class="row"><span class="key">Touchpad + Options</span><span class="desc">Reset pose to alliance start</span></div>
+            </div>
+          </div>
+          <div class="controller">
+            <div class="controller-head g2">GAMEPAD 2 <span class="small-note">Fine-tune the shot</span></div>
+            <div class="rows">
+              <div class="row"><span class="key">D-pad Up / Down</span><span class="desc">Flywheel trim + / − 5% max RPM</span></div>
+              <div class="row"><span class="key">D-pad Right / Left</span><span class="desc">Aim target X trim + / − 1 inch</span></div>
+            </div>
+          </div>
+          <div class="note"><strong>Live telemetry:</strong> auto-aim state, aim/flywheel trim, visible cell tags, launcher RPM and at-speed status.</div>
+        </section>
+      </div>
+
+      <div class="stack">
+        <section class="card throughput">
+          <h2 class="section-title"><span class="number">03</span> ThroughputTuner <span class="tag">Gamepad 1 · Tuner</span></h2>
+          <div class="tuner-list">
+            <div>
+              <div class="tuner-row"><span class="key">D-pad Up / Down</span><span class="desc">Flywheel target velocity + / − current step</span></div>
+              <div class="tuner-row"><span class="key">D-pad Right / Left</span><span class="desc">Increase / decrease velocity step size</span><span class="step">10 · 25 · 50 · 100 · 250 ticks/s (starts at 50)</span></div>
+              <div class="tuner-row"><span class="key">Y / A</span><span class="desc">Kicker power + / − 0.05</span></div>
+            </div>
+            <div>
+              <div class="tuner-row"><span class="key">B / X</span><span class="desc">Intake power + / − 0.05</span></div>
+              <div class="tuner-row"><span class="key">Right bumper</span><span class="desc">Zero flywheel, kicker and intake targets</span></div>
+              <div class="tuner-row"><span class="key">Telemetry</span><span class="desc">Flywheel target / actual velocity, step size and motor powers</span></div>
+            </div>
+          </div>
+          <div class="note">Power adjustments change by 0.05 per press. Flywheel target is bounded from zero to motor maximum.</div>
+        </section>
+
+        <section class="card turret">
+          <h2 class="section-title"><span class="number">04</span> Turret Tuner <span class="tag">Gamepad 1 · Tuner</span></h2>
+          <div class="tuner-list">
+            <div>
+              <div class="tuner-row"><span class="key">A / B</span><span class="desc">Flywheel velocity + / − selected step</span></div>
+              <div class="tuner-row"><span class="key">Left / Right bumper</span><span class="desc">Select smaller / larger velocity step</span><span class="step">20 or 100 ticks/s (starts at 20)</span></div>
+            </div>
+            <div>
+              <div class="tuner-row"><span class="key">X / Y</span><span class="desc">Turret heading − / + 0.5°</span></div>
+              <div class="tuner-row"><span class="key">On start</span><span class="desc">Aim servo initializes at forward position; adjustments stay within servo limits.</span></div>
+            </div>
+          </div>
+          <div class="note">Telemetry shows target/current flywheel velocity, selected step, turret heading and servo position.</div>
+        </section>
+      </div>
+    </div>
+    <footer><span><strong>QUICK TIP</strong> · Tuner opmodes are for isolated mechanism testing; select the appropriate TeleOp for driving.</span><span>2027 BIOBUZZ · TEAM DRIVER SHEET</span></footer>
+  </main>
+</body>
+</html>

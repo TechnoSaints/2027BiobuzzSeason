@@ -83,7 +83,7 @@ public class RobotConstants {
                 DcMotorSimple.Direction.REVERSE;
         public static final double LAUNCHER_RATED_RPM = 6000.0;
         public static final double KICKER_RATED_RPM = 1150.0;
-        public static final double KICKER_POWER_PROPORTION = 1.0;
+        public static final double KICKER_POWER_PROPORTION = 0.35;
         public static final long KICKER_FIRE_DURATION_NANOS = 1_500_000_000L;
         public static final double LAUNCHER_ENCODER_TICKS_PER_REV = 28.0;
         public static final double AIM_FORWARD_POSITION = 0.22;
