@@ -42,7 +42,11 @@ public abstract class OneTipBase extends AllianceAutoOpMode {
 
                     case FIRST_SHOOT:
                         if (!bot.isFiring()) {
-                            bot.followPath(Paths.redUpStartToGardenIntake, false);
+                            bot.followPath(
+                                    alliancePath(
+                                            Paths.redUpStartToGardenIntake,
+                                            Paths.blueUpStartToGardenIntake),
+                                    false);
                             state = State.MOVE_TO_GARDEN_INTAKE;
                         }
                         break;
@@ -58,7 +62,9 @@ public abstract class OneTipBase extends AllianceAutoOpMode {
                     case WAIT_AT_GARDEN_INTAKE:
                         if (System.nanoTime() - intakeWaitStartedAt >= INTAKE_WAIT_NANOS) {
                             bot.followPath(
-                                    Paths.gardenIntakePoseToGardenIntakeFinal,
+                                    alliancePath(
+                                            Paths.gardenIntakePoseToGardenIntakeFinal,
+                                            Paths.blueGardenIntakePoseToGardenIntakeFinal),
                                     false);
                             state = State.MOVE_TO_UP_START;
                         }
@@ -80,7 +86,11 @@ public abstract class OneTipBase extends AllianceAutoOpMode {
 
                     case SECOND_SHOOT:
                         if (!bot.isFiring()) {
-                            bot.followPath(Paths.redUpStartToParkSetupToPark, false);
+                            bot.followPath(
+                                    alliancePath(
+                                            Paths.redUpStartToParkSetupToPark,
+                                            Paths.blueUpStartToParkSetupToPark),
+                                    false);
                             state = State.MOVE_TO_PARK;
                         }
                         break;

@@ -14,11 +14,21 @@ public class Paths {
                     FieldConstants.redUpStartPose,
                     FieldConstants.redParkSetupPose,
                     FieldConstants.redParkPose);
+    public static final Path blueUpStartToParkSetupToPark =
+            smoothVia(
+                    FieldConstants.blueUpStartPose,
+                    FieldConstants.blueParkSetupPose,
+                    FieldConstants.blueParkPose);
     public static final Path redDownStartToBackWallSetupToIntake =
             smoothVia(
                     FieldConstants.redDownStartPose,
                     FieldConstants.redBackWallFlowerSetupPose,
                     FieldConstants.redBackWallFlowerPickupPose);
+    public static final Path blueDownStartToBackWallSetupToIntake =
+            smoothVia(
+                    FieldConstants.blueDownStartPose,
+                    FieldConstants.blueBackWallFlowerSetupPose,
+                    FieldConstants.blueBackWallFlowerPickupPose);
     public static final Path redBackWallIntakeToDownStart =
             new AtomicPath(new Line(
                     FieldConstants.redBackWallFlowerPickupPose,
@@ -26,6 +36,13 @@ public class Paths {
                     .linear(
                             FieldConstants.redBackWallFlowerPickupPose,
                             FieldConstants.redDownStartPose);
+    public static final Path blueBackWallIntakeToDownStart =
+            new AtomicPath(new Line(
+                    FieldConstants.blueBackWallFlowerPickupPose,
+                    FieldConstants.blueDownStartPose))
+                    .linear(
+                            FieldConstants.blueBackWallFlowerPickupPose,
+                            FieldConstants.blueDownStartPose);
     public static final Path redDownStartToPark =
             new AtomicPath(new Line(
                     FieldConstants.redDownStartPose,
@@ -33,11 +50,23 @@ public class Paths {
                     .linear(
                             FieldConstants.redDownStartPose,
                             FieldConstants.redParkPose);
+    public static final Path blueDownStartToPark =
+            new AtomicPath(new Line(
+                    FieldConstants.blueDownStartPose,
+                    FieldConstants.blueParkPose))
+                    .linear(
+                            FieldConstants.blueDownStartPose,
+                            FieldConstants.blueParkPose);
     public static final Path redUpStartToSideWallSetupToIntake =
             smoothVia(
                     FieldConstants.redUpStartPose,
                     FieldConstants.redSideWallFlowerSetupPose,
                     FieldConstants.redSideWallFlowerPickupPose);
+    public static final Path blueUpStartToSideWallSetupToIntake =
+            smoothVia(
+                    FieldConstants.blueUpStartPose,
+                    FieldConstants.blueSideWallFlowerSetupPose,
+                    FieldConstants.blueSideWallFlowerPickupPose);
     public static final Path redSideWallIntakeToDownStart =
             new AtomicPath(new Line(
                     FieldConstants.redSideWallFlowerPickupPose,
@@ -45,6 +74,13 @@ public class Paths {
                     .linear(
                             FieldConstants.redSideWallFlowerPickupPose,
                             FieldConstants.redDownStartPose);
+    public static final Path blueSideWallIntakeToDownStart =
+            new AtomicPath(new Line(
+                    FieldConstants.blueSideWallFlowerPickupPose,
+                    FieldConstants.blueDownStartPose))
+                    .linear(
+                            FieldConstants.blueSideWallFlowerPickupPose,
+                            FieldConstants.blueDownStartPose);
     public static final Path redUpStartToGardenIntake =
             new AtomicPath(new Line(
                     FieldConstants.redUpStartPose,
@@ -52,6 +88,13 @@ public class Paths {
                     .linear(
                             FieldConstants.redUpStartPose,
                             FieldConstants.redGardenIntakePose);
+    public static final Path blueUpStartToGardenIntake =
+            new AtomicPath(new Line(
+                    FieldConstants.blueUpStartPose,
+                    FieldConstants.blueGardenIntakePose))
+                    .linear(
+                            FieldConstants.blueUpStartPose,
+                            FieldConstants.blueGardenIntakePose);
 
     public static final Path gardenIntakePoseToGardenIntakeFinal =
             new AtomicPath(new Line(
@@ -60,6 +103,13 @@ public class Paths {
                     .linear(
                             FieldConstants.redGardenIntakePose,
                             FieldConstants.redGardenIntakeFinalPose);
+    public static final Path blueGardenIntakePoseToGardenIntakeFinal =
+            new AtomicPath(new Line(
+                    FieldConstants.blueGardenIntakePose,
+                    FieldConstants.blueGardenIntakeFinalPose))
+                    .linear(
+                            FieldConstants.blueGardenIntakePose,
+                            FieldConstants.blueGardenIntakeFinalPose);
     public static final Path redGardenIntakeToUpStart =
             new AtomicPath(new Line(
                     FieldConstants.redGardenIntakePose,
@@ -67,6 +117,13 @@ public class Paths {
                     .linear(
                             FieldConstants.redGardenIntakePose,
                             FieldConstants.redUpStartPose);
+    public static final Path blueGardenIntakeToUpStart =
+            new AtomicPath(new Line(
+                    FieldConstants.blueGardenIntakePose,
+                    FieldConstants.blueUpStartPose))
+                    .linear(
+                            FieldConstants.blueGardenIntakePose,
+                            FieldConstants.blueUpStartPose);
 
     private static Path smoothVia(Pose start, Pose via, Pose end) {
         return new AtomicPath(new BezierCurve(start, via, end)).linear(start, end);

@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.opmode.auto;
 
 import com.pedropathing.math.Pose;
+import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.common.Bot;
@@ -12,6 +13,10 @@ public abstract class AllianceAutoOpMode extends LinearOpMode {
     protected Bot.Alliance alliance;
 
     protected abstract Bot.Alliance getAlliance();
+
+    protected final Path alliancePath(Path redPath, Path bluePath) {
+        return alliance == Bot.Alliance.BLUE ? bluePath : redPath;
+    }
 
     protected final boolean initializeAuto() {
         if (isStopRequested()) {

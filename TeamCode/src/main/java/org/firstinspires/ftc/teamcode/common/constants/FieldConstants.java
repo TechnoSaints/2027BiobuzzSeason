@@ -39,6 +39,21 @@ public class FieldConstants {
     public static Pose redUpStartCellPose = new Pose(58.75, 62.75);
     public static final Pose redOppositeUpStartCellPose = new Pose(58.75, 78.75);
     public static final Pose blueUpStartPose = mirrorForBlueAlliance(redUpStartPose);
+    public static final Pose blueDownStartPose = mirrorForBlueAlliance(redDownStartPose);
+    public static final Pose blueGardenIntakePose =
+            mirrorForBlueAlliance(redGardenIntakePose);
+    public static final Pose blueGardenIntakeFinalPose =
+            mirrorForBlueAlliance(redGardenIntakeFinalPose);
+    public static final Pose blueParkSetupPose = mirrorForBlueAlliance(redParkSetupPose);
+    public static final Pose blueParkPose = mirrorForBlueAlliance(redParkPose);
+    public static final Pose blueSideWallFlowerSetupPose =
+            mirrorForBlueAlliance(redSideWallFlowerSetupPose);
+    public static final Pose blueSideWallFlowerPickupPose =
+            mirrorForBlueAlliance(redSideWallFlowerPickupPose);
+    public static final Pose blueBackWallFlowerSetupPose =
+            mirrorForBlueAlliance(redBackWallFlowerSetupPose);
+    public static final Pose blueBackWallFlowerPickupPose =
+            mirrorForBlueAlliance(redBackWallFlowerPickupPose);
     public static final Pose blueAudienceCellPose = mirrorForBlueAlliance(redUpStartCellPose);
     public static final Pose blueOppositeAudienceCellPose =
             mirrorForBlueAlliance(redOppositeUpStartCellPose);

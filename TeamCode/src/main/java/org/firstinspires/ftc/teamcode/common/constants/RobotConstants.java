@@ -84,9 +84,7 @@ public class RobotConstants {
         public static final double LAUNCHER_RATED_RPM = 6000.0;
         public static final double KICKER_RATED_RPM = 1150.0;
         public static final double KICKER_POWER_PROPORTION = 1.0;
-        public static final long KICKER_FIRE_ON_DURATION_NANOS = 100_000_000L;
-        public static final long KICKER_FIRE_OFF_DURATION_NANOS = 200_000_000L;
-        public static final int KICKER_FIRE_CYCLES = 5;
+        public static final long KICKER_FIRE_DURATION_NANOS = 2_000_000_000L;
         public static final double LAUNCHER_ENCODER_TICKS_PER_REV = 28.0;
         public static final double AIM_FORWARD_POSITION = 0.22;
         public static final double AIM_SERVO_RANGE_DEGREES = 355.0;
