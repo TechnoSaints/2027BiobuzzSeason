@@ -44,8 +44,6 @@ public class Bot extends Component {
     private double targetLauncherRpm;
     private boolean firing;
     private long firePhaseStartedNanos;
-    private int fireCompletedCycles;
-    private boolean fireKickerRunning;
     private AprilTagCamera aprilTagCamera;
 
     public Bot(OpMode opMode, Telemetry telemetry, Alliance alliance, Pose initialPose) {
@@ -163,17 +161,13 @@ public class Bot extends Component {
         turret.stopLauncher();
     }
 
-    /**
-     * Starts a shot when no shot is already in progress by pulsing the kicker.
-     */
+    /** Starts a continuous firing sequence when no sequence is already in progress. */
     public boolean fire() {
         if (firing) {
             return false;
         }
         turret.runKickerForward();
         firePhaseStartedNanos = System.nanoTime();
-        fireCompletedCycles = 0;
-        fireKickerRunning = true;
         firing = true;
         return true;
     }
@@ -184,19 +178,16 @@ public class Bot extends Component {
 
     public void runKickerForward() {
         firing = false;
-        fireKickerRunning = true;
         turret.runKickerForward();
     }
 
     public void runKickerReverse() {
         firing = false;
-        fireKickerRunning = false;
         turret.runKickerReverse();
     }
 
     public void stopKicker() {
         firing = false;
-        fireKickerRunning = false;
         turret.stopKicker();
     }
 
@@ -426,31 +417,11 @@ public class Bot extends Component {
         }
 
         long now = System.nanoTime();
-        if (fireKickerRunning) {
-            if (now - firePhaseStartedNanos
-                    < RobotConstants.TurretConstants.KICKER_FIRE_ON_DURATION_NANOS) {
-                return;
-            }
-            turret.stopKicker();
-            fireKickerRunning = false;
-            firePhaseStartedNanos = now;
-            return;
-        }
-
         if (now - firePhaseStartedNanos
-                < RobotConstants.TurretConstants.KICKER_FIRE_OFF_DURATION_NANOS) {
-            return;
-        }
-
-        fireCompletedCycles++;
-        if (fireCompletedCycles >= RobotConstants.TurretConstants.KICKER_FIRE_CYCLES) {
+                >= RobotConstants.TurretConstants.KICKER_FIRE_DURATION_NANOS) {
+            turret.stopKicker();
             firing = false;
-            return;
         }
-
-        turret.runKickerForward();
-        fireKickerRunning = true;
-        firePhaseStartedNanos = now;
     }
 
     private void updateTurretAutoAim() {

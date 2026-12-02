@@ -53,7 +53,11 @@ public abstract class TwoTipBase extends AllianceAutoOpMode {
 
                     case FIRST_SHOOT:
                         if (!bot.isFiring()) {
-                            bot.followPath(Paths.redUpStartToGardenIntake, false);
+                            bot.followPath(
+                                    alliancePath(
+                                            Paths.redUpStartToGardenIntake,
+                                            Paths.blueUpStartToGardenIntake),
+                                    false);
                             state = State.MOVE_TO_GARDEN_INTAKE;
                         }
                         break;
@@ -68,7 +72,11 @@ public abstract class TwoTipBase extends AllianceAutoOpMode {
 
                     case WAIT_AT_GARDEN_INTAKE:
                         if (System.nanoTime() - intakeWaitStartedAt >= INTAKE_WAIT_NANOS) {
-                            bot.followPath(Paths.redGardenIntakeToUpStart, false);
+                            bot.followPath(
+                                    alliancePath(
+                                            Paths.redGardenIntakeToUpStart,
+                                            Paths.blueGardenIntakeToUpStart),
+                                    false);
                             state = State.MOVE_TO_UP_START;
                         }
                         break;
@@ -89,7 +97,11 @@ public abstract class TwoTipBase extends AllianceAutoOpMode {
                     case SECOND_SHOOT:
                         if (!bot.isFiring()) {
                             bot.downFlower();
-                            bot.followPath(Paths.redUpStartToSideWallSetupToIntake, false);
+                            bot.followPath(
+                                    alliancePath(
+                                            Paths.redUpStartToSideWallSetupToIntake,
+                                            Paths.blueUpStartToSideWallSetupToIntake),
+                                    false);
                             state = State.MOVE_TO_SIDE_WALL_INTAKE;
                         }
                         break;
@@ -105,7 +117,11 @@ public abstract class TwoTipBase extends AllianceAutoOpMode {
                     case WAIT_AT_SIDE_WALL_INTAKE:
                         if (System.nanoTime() - sideWallWaitStartedAt
                                 >= SIDE_WALL_WAIT_NANOS) {
-                            bot.followPath(Paths.redSideWallIntakeToDownStart, false);
+                            bot.followPath(
+                                    alliancePath(
+                                            Paths.redSideWallIntakeToDownStart,
+                                            Paths.blueSideWallIntakeToDownStart),
+                                    false);
                             state = State.MOVE_TO_DOWN_START;
                         }
                         break;
@@ -127,7 +143,11 @@ public abstract class TwoTipBase extends AllianceAutoOpMode {
                     case THIRD_SHOOT:
                         if (!bot.isFiring()) {
                             bot.downFlower();
-                            bot.followPath(Paths.redDownStartToBackWallSetupToIntake, false);
+                            bot.followPath(
+                                    alliancePath(
+                                            Paths.redDownStartToBackWallSetupToIntake,
+                                            Paths.blueDownStartToBackWallSetupToIntake),
+                                    false);
                             state = State.MOVE_TO_BACK_WALL_INTAKE;
                         }
                         break;
@@ -143,7 +163,11 @@ public abstract class TwoTipBase extends AllianceAutoOpMode {
                     case WAIT_AT_BACK_WALL_INTAKE:
                         if (System.nanoTime() - backWallWaitStartedAt
                                 >= BACK_WALL_WAIT_NANOS) {
-                            bot.followPath(Paths.redBackWallIntakeToDownStart, false);
+                            bot.followPath(
+                                    alliancePath(
+                                            Paths.redBackWallIntakeToDownStart,
+                                            Paths.blueBackWallIntakeToDownStart),
+                                    false);
                             state = State.MOVE_TO_FINAL_DOWN_START;
                         }
                         break;
@@ -164,7 +188,11 @@ public abstract class TwoTipBase extends AllianceAutoOpMode {
 
                     case FOURTH_SHOOT:
                         if (!bot.isFiring()) {
-                            bot.followPath(Paths.redDownStartToPark, false);
+                            bot.followPath(
+                                    alliancePath(
+                                            Paths.redDownStartToPark,
+                                            Paths.blueDownStartToPark),
+                                    false);
                             state = State.MOVE_TO_PARK;
                         }
                         break;
