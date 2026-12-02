@@ -48,7 +48,7 @@ public class RobotConstants {
         public static double lockPower = 0.98;
         public static final double FLOWER_START_POSITION = 0.0;
         public static final double FLOWER_STORE_POSITION = 0.08;
-        public static final double FLOWER_DOWN_POSITION = 0.33;
+        public static final double FLOWER_DOWN_POSITION = 0.32;
 
         public static final String MOTOR_NAME = "intake";
         public static final DcMotorSimple.Direction MOTOR_DIRECTION =
@@ -83,8 +83,10 @@ public class RobotConstants {
                 DcMotorSimple.Direction.REVERSE;
         public static final double LAUNCHER_RATED_RPM = 6000.0;
         public static final double KICKER_RATED_RPM = 1150.0;
-        public static final double KICKER_POWER_PROPORTION = 0.35;
-        public static final long KICKER_FIRE_DURATION_NANOS = 1_500_000_000L;
+        public static final double KICKER_POWER_PROPORTION = 1.0;
+        public static final long KICKER_FIRE_ON_DURATION_NANOS = 100_000_000L;
+        public static final long KICKER_FIRE_OFF_DURATION_NANOS = 200_000_000L;
+        public static final int KICKER_FIRE_CYCLES = 5;
         public static final double LAUNCHER_ENCODER_TICKS_PER_REV = 28.0;
         public static final double AIM_FORWARD_POSITION = 0.22;
         public static final double AIM_SERVO_RANGE_DEGREES = 355.0;
@@ -92,13 +94,30 @@ public class RobotConstants {
         public static final double AIM_SERVO_PWM_MAX_MICROSECONDS = 2500.0;
         public static final double LAUNCHER_NEAR_DISTANCE_INCHES = 36.0;
         public static final double LAUNCHER_FAR_DISTANCE_INCHES = 78.0;
-        public static final double LAUNCHER_NEAR_RPM = 2900.0;
-        public static final double LAUNCHER_FAR_RPM = 3500.0;
+        public static final double LAUNCHER_NEAR_RPM = 3500.0;
+        public static final double LAUNCHER_FAR_RPM = 4000.0;
         public static final double LAUNCHER_VELOCITY_TOLERANCE_RPM = 100.0;
         public static final double LAUNCHER_VELOCITY_P = 29.0;
         public static final double LAUNCHER_VELOCITY_I = 0.0;
         public static final double LAUNCHER_VELOCITY_D = 0.0;
         public static final double LAUNCHER_VELOCITY_F = 13.0;
+    }
+
+    public static class TeleopPresets {
+        public static final String DISTANCE_AUTO_NAME = "Distance Auto";
+        public static final String BOTTOM_STRAIGHT_NAME = "Bottom Straight";
+        public static final String BOTTOM_SHORT_CORNER_NAME = "Bottom Short Corner";
+        public static final String TOP_SHORT_CORNER_NAME = "Top Short Corner";
+
+        public static final double BOTTOM_STRAIGHT_TURRET_DEGREES = 190.0;
+        public static final double BOTTOM_SHORT_CORNER_TURRET_DEGREES = 141.0;
+        public static final double TOP_SHORT_CORNER_TURRET_DEGREES = 245.0;
+
+        public static final double BOTTOM_STRAIGHT_FLYWHEEL_RPM = 3500.0;
+        public static final double BOTTOM_SHORT_CORNER_FLYWHEEL_RPM = 3650.0;
+        public static final double TOP_SHORT_CORNER_FLYWHEEL_RPM = 3650.0;
+
+
     }
 
 }

@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-@TeleOp(name = "Servo Mode Tuner", group = "Tuner")
+@TeleOp(name = "Servo Tuner", group = "Tuner")
 public class
 ServoTuner extends LinearOpMode {
     private static final double POSITION_STEP = 0.01;

@@ -23,6 +23,9 @@ public abstract class OneTipBase extends AllianceAutoOpMode {
             return;
         }
 
+        bot.setLauncherRpmOverride(3500.0);
+        bot.setTurretAimDegrees(150.0);
+
         State state = State.WAIT_FOR_FIRST_FLYWHEEL;
         long intakeWaitStartedAt = 0L;
 

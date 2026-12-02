@@ -33,8 +33,8 @@ public class FieldConstants {
 
     public static final Pose redBackWallFlowerPickupPose =
             new Pose(46.75, 119.5, Math.toRadians(90));
-    public static Pose redUpStartCellPose = new Pose(58.75, 52.75);
-    public static final Pose redOppositeUpStartCellPose = new Pose(58.75, 88.75);
+    public static Pose redUpStartCellPose = new Pose(58.75, 62.75);
+    public static final Pose redOppositeUpStartCellPose = new Pose(58.75, 78.75);
     public static final Pose blueUpStartPose = mirrorForBlueAlliance(redUpStartPose);
     public static final Pose blueAudienceCellPose = mirrorForBlueAlliance(redUpStartCellPose);
     public static final Pose blueOppositeAudienceCellPose =

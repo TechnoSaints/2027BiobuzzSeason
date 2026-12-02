@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.common;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
+import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.util.Range;
 
@@ -31,14 +32,20 @@ public class Bot extends Component {
     */
     private final Turret turret;
     private final Follower follower;
+    private final DcMotor leftFrontDrive;
+    private final DcMotor rightFrontDrive;
+    private final DcMotor leftRearDrive;
+    private final DcMotor rightRearDrive;
     private final OpMode opMode;
-    private boolean autoAimEnabled;
     private boolean hasLauncherTargetRpm;
     private double aimTrimX;
     private double flywheelTrimRpm;
+    private Double launcherRpmOverride;
     private double targetLauncherRpm;
     private boolean firing;
-    private long fireStartedNanos;
+    private long firePhaseStartedNanos;
+    private int fireCompletedCycles;
+    private boolean fireKickerRunning;
     private AprilTagCamera aprilTagCamera;
 
     public Bot(OpMode opMode, Telemetry telemetry, Alliance alliance, Pose initialPose) {
@@ -61,6 +68,26 @@ public class Bot extends Component {
         turret = new Turret(opMode.hardwareMap, telemetry);
         follower = Constants.create(opMode.hardwareMap);
         follower.setPose(initialPose);
+        leftFrontDrive = opMode.hardwareMap.get(
+                DcMotor.class, RobotConstants.Drivetrain.LEFT_FRONT_NAME);
+        rightFrontDrive = opMode.hardwareMap.get(
+                DcMotor.class, RobotConstants.Drivetrain.RIGHT_FRONT_NAME);
+        leftRearDrive = opMode.hardwareMap.get(
+                DcMotor.class, RobotConstants.Drivetrain.LEFT_REAR_NAME);
+        rightRearDrive = opMode.hardwareMap.get(
+                DcMotor.class, RobotConstants.Drivetrain.RIGHT_REAR_NAME);
+        leftFrontDrive.setDirection(RobotConstants.Drivetrain.leftFrontMotorDirection);
+        rightFrontDrive.setDirection(RobotConstants.Drivetrain.rightFrontMotorDirection);
+        leftRearDrive.setDirection(RobotConstants.Drivetrain.leftRearMotorDirection);
+        rightRearDrive.setDirection(RobotConstants.Drivetrain.rightRearMotorDirection);
+        leftFrontDrive.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        rightFrontDrive.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        leftRearDrive.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        rightRearDrive.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        leftFrontDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        rightFrontDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        leftRearDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        rightRearDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         try {
             aprilTagCamera = new AprilTagCamera(opMode.hardwareMap);
         } catch (RuntimeException e) {
@@ -130,21 +157,23 @@ public class Bot extends Component {
     }
 
     public void stopLauncher() {
+        launcherRpmOverride = null;
         targetLauncherRpm = 0.0;
         hasLauncherTargetRpm = true;
         turret.stopLauncher();
     }
 
     /**
-     * Fires only if the flywheel is up to speed and no shot is in progress, by running the
-     * kicker forward for 1.5 seconds. Returns whether a shot was started.
+     * Starts a shot when no shot is already in progress by pulsing the kicker.
      */
     public boolean fire() {
-        if (firing || !isLauncherAtTargetVelocity()) {
+        if (firing) {
             return false;
         }
         turret.runKickerForward();
-        fireStartedNanos = System.nanoTime();
+        firePhaseStartedNanos = System.nanoTime();
+        fireCompletedCycles = 0;
+        fireKickerRunning = true;
         firing = true;
         return true;
     }
@@ -153,13 +182,21 @@ public class Bot extends Component {
         return firing;
     }
 
+    public void runKickerForward() {
+        firing = false;
+        fireKickerRunning = true;
+        turret.runKickerForward();
+    }
+
     public void runKickerReverse() {
         firing = false;
+        fireKickerRunning = false;
         turret.runKickerReverse();
     }
 
     public void stopKicker() {
         firing = false;
+        fireKickerRunning = false;
         turret.stopKicker();
     }
 
@@ -171,20 +208,42 @@ public class Bot extends Component {
         turret.setAimPosition(position);
     }
 
+    public void setTurretAimDegrees(double degrees) {
+        if (!Double.isFinite(degrees)) {
+            throw new IllegalArgumentException("Turret angle must be finite.");
+        }
+        // 0 degrees is explicitly anchored at AIM_FORWARD_POSITION (0.22).
+        double zeroDegreesServoPosition = RobotConstants.TurretConstants.AIM_FORWARD_POSITION;
+        double servoPosition = zeroDegreesServoPosition
+                + degrees / RobotConstants.TurretConstants.AIM_SERVO_RANGE_DEGREES;
+        turret.setAimPosition(servoPosition);
+    }
+
     public double getTurretAimPosition() {
         return turret.getAimPosition();
     }
 
+    public void setLauncherRpmOverride(double rpm) {
+        if (!Double.isFinite(rpm)) {
+            throw new IllegalArgumentException("Launcher override speed must be finite.");
+        }
+        launcherRpmOverride = Range.clip(rpm, 0.0, turret.getMaxLauncherRpm());
+    }
+
+    public void clearLauncherRpmOverride() {
+        launcherRpmOverride = null;
+    }
+
     public void enableAutoAim() {
-        autoAimEnabled = true;
+        // Auto aim is intentionally disabled.
     }
 
     public void disableAutoAim() {
-        autoAimEnabled = false;
+        // Auto aim is intentionally disabled.
     }
 
     public boolean isAutoAimEnabled() {
-        return autoAimEnabled;
+        return false;
     }
 
     public void setAimTrimX(double trimInches) {
@@ -240,6 +299,28 @@ public class Bot extends Component {
 
     public void setDrivePowers(double forward, double strafe, double turn) {
         follower.manual(forward, strafe, turn);
+    }
+
+    public void setDrivePowersOpenLoop(double forward, double strafe, double turn) {
+        double leftFrontPower = forward + strafe + turn;
+        double rightFrontPower = forward - strafe - turn;
+        double leftRearPower = forward - strafe + turn;
+        double rightRearPower = forward + strafe - turn;
+
+        double maxMagnitude = Math.max(
+                Math.max(Math.abs(leftFrontPower), Math.abs(rightFrontPower)),
+                Math.max(Math.abs(leftRearPower), Math.abs(rightRearPower)));
+        if (maxMagnitude > 1.0) {
+            leftFrontPower /= maxMagnitude;
+            rightFrontPower /= maxMagnitude;
+            leftRearPower /= maxMagnitude;
+            rightRearPower /= maxMagnitude;
+        }
+
+        leftFrontDrive.setPower(leftFrontPower);
+        rightFrontDrive.setPower(rightFrontPower);
+        leftRearDrive.setPower(leftRearPower);
+        rightRearDrive.setPower(rightRearPower);
     }
 
     public void followPath(Path path, boolean holdEnd) {
@@ -303,6 +384,7 @@ public class Bot extends Component {
     }
 
     public void stopDrive() {
+        setDrivePowersOpenLoop(0.0, 0.0, 0.0);
         follower.stop();
         follower.update();
     }
@@ -318,27 +400,62 @@ public class Bot extends Component {
         if (aprilTagCamera != null) {
             aprilTagCamera.update();
         }
-        if (firing && System.nanoTime() - fireStartedNanos
-                >= RobotConstants.TurretConstants.KICKER_FIRE_DURATION_NANOS) {
-            stopKicker();
-        }
-        if (autoAimEnabled) {
+        updateFiringState();
+        updateLauncherRpmForTargetDistance();
+        if (isAutoAimEnabled()) {
             updateTurretAutoAim();
         }
         turret.update();
     }
 
+    public void updateWithoutOdometry() {
+        if (aprilTagCamera != null) {
+            aprilTagCamera.update();
+        }
+        updateFiringState();
+        updateLauncherRpmForTargetDistance();
+        if (isAutoAimEnabled()) {
+            updateTurretAutoAim();
+        }
+        turret.update();
+    }
+
+    private void updateFiringState() {
+        if (!firing) {
+            return;
+        }
+
+        long now = System.nanoTime();
+        if (fireKickerRunning) {
+            if (now - firePhaseStartedNanos
+                    < RobotConstants.TurretConstants.KICKER_FIRE_ON_DURATION_NANOS) {
+                return;
+            }
+            turret.stopKicker();
+            fireKickerRunning = false;
+            firePhaseStartedNanos = now;
+            return;
+        }
+
+        if (now - firePhaseStartedNanos
+                < RobotConstants.TurretConstants.KICKER_FIRE_OFF_DURATION_NANOS) {
+            return;
+        }
+
+        fireCompletedCycles++;
+        if (fireCompletedCycles >= RobotConstants.TurretConstants.KICKER_FIRE_CYCLES) {
+            firing = false;
+            return;
+        }
+
+        turret.runKickerForward();
+        fireKickerRunning = true;
+        firePhaseStartedNanos = now;
+    }
+
     private void updateTurretAutoAim() {
         Pose robotPose = follower.pose();
-        Pose audienceCell = applyAimTrim(alliance == Alliance.BLUE
-                ? FieldConstants.blueAudienceCellPose
-                : FieldConstants.redUpStartCellPose);
-        Pose oppositeAudienceCell = applyAimTrim(alliance == Alliance.BLUE
-                ? FieldConstants.blueOppositeAudienceCellPose
-                : FieldConstants.redOppositeUpStartCellPose);
-        Pose targetCell = robotPose.distance(audienceCell) <= robotPose.distance(oppositeAudienceCell)
-                ? audienceCell
-                : oppositeAudienceCell;
+        Pose targetCell = getClosestTargetCell(robotPose);
 
         double targetBearing = Math.atan2(
                 targetCell.y() - robotPose.y(),
@@ -350,6 +467,16 @@ public class Bot extends Component {
                 + Math.toDegrees(relativeBearing)
                 / RobotConstants.TurretConstants.AIM_SERVO_RANGE_DEGREES;
         turret.setAimPosition(servoPosition);
+    }
+
+    private void updateLauncherRpmForTargetDistance() {
+        if (launcherRpmOverride != null) {
+            setLauncherRpm(launcherRpmOverride);
+            return;
+        }
+
+        Pose robotPose = follower.pose();
+        Pose targetCell = getClosestTargetCell(robotPose);
 
         double targetDistance = robotPose.distance(targetCell);
         double distanceFraction = Range.clip(
@@ -366,6 +493,18 @@ public class Bot extends Component {
                 targetLauncherRpm + flywheelTrimRpm,
                 0.0,
                 turret.getMaxLauncherRpm()));
+    }
+
+    private Pose getClosestTargetCell(Pose robotPose) {
+        Pose audienceCell = applyAimTrim(alliance == Alliance.BLUE
+                ? FieldConstants.blueAudienceCellPose
+                : FieldConstants.redUpStartCellPose);
+        Pose oppositeAudienceCell = applyAimTrim(alliance == Alliance.BLUE
+                ? FieldConstants.blueOppositeAudienceCellPose
+                : FieldConstants.redOppositeUpStartCellPose);
+        return robotPose.distance(audienceCell) <= robotPose.distance(oppositeAudienceCell)
+                ? audienceCell
+                : oppositeAudienceCell;
     }
 
     private Pose applyAimTrim(Pose target) {
