@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.opmode.auto;
 
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.common.Bot;
 import org.firstinspires.ftc.teamcode.common.constants.FieldConstants;
@@ -10,6 +11,10 @@ import org.firstinspires.ftc.teamcode.common.constants.FieldConstants;
 public abstract class AllianceAutoOpMode extends LinearOpMode {
     protected Bot bot;
     protected Bot.Alliance alliance;
+
+    protected ElapsedTime controlTimer = new ElapsedTime(ElapsedTime.Resolution.MILLISECONDS);
+
+
 
     protected abstract Bot.Alliance getAlliance();
 
@@ -29,6 +34,8 @@ public abstract class AllianceAutoOpMode extends LinearOpMode {
             return false;
         }
         bot.storeFlower();
+        controlTimer.reset();
+
         bot.runIntakeForward(1.0);
         return true;
     }

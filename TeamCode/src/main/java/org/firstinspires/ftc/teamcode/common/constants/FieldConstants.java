@@ -21,11 +21,11 @@ public class FieldConstants {
             new Pose(10, 30, Math.toRadians(270));
 
     public static final Pose redGardenIntakeFinalPose =
-            new Pose(10, 20, Math.toRadians(270));
+            new Pose(8, 17.5, Math.toRadians(270));
     public static final Pose redParkSetupPose =
             new Pose(18, 46.75, Math.toRadians(0));
     public static final Pose redParkPose =
-            new Pose(12, 94.75, Math.toRadians(0));
+            new Pose(15, 94.75, Math.toRadians(0));
     public static final Pose redSideWallFlowerSetupPose =
             new Pose(36.0, 46.75, Math.toRadians(180));
     public static final Pose redSideWallFlowerPickupPose =
