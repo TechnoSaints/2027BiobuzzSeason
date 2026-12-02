@@ -109,7 +109,7 @@ public class RobotConstants {
         public static final String BOTTOM_SHORT_CORNER_NAME = "Bottom Short Corner";
         public static final String TOP_SHORT_CORNER_NAME = "Top Short Corner";
 
-        public static final double BOTTOM_STRAIGHT_TURRET_DEGREES = 190.0;
+        public static final double BOTTOM_STRAIGHT_TURRET_DEGREES = 180.0;
         public static final double BOTTOM_SHORT_CORNER_TURRET_DEGREES = 141.0;
         public static final double TOP_SHORT_CORNER_TURRET_DEGREES = 245.0;
 

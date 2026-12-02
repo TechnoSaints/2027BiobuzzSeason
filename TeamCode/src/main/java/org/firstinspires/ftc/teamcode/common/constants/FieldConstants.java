@@ -7,18 +7,21 @@ public class FieldConstants {
     private static final Pose CENTER = new Pose(70.75, 70.75, Math.toRadians(90));
 
     // Estimated poses in inches, using the lower-left field corner as (0, 0).
-    public static final Pose bottomLeftStartPose = new Pose(7.5, 8, Math.toRadians(90));
-    public static final Pose topLeftStartPose = new Pose(7.5, 133.5, Math.toRadians(270));
+    public static final Pose bottomLeftStartPose = new Pose(60, 8, Math.toRadians(90));
+    public static final Pose topLeftStartPose = new Pose(60, 133.5, Math.toRadians(270));
     public static final Pose topRightStartPose = mirrorForBlueAlliance(bottomLeftStartPose);
     public static final Pose bottomRightStartPose = mirrorForBlueAlliance(topLeftStartPose);
-    public static final Pose redUpStartPose = new Pose(7.5, 14.75, Math.toRadians(270));
+    public static final Pose redUpStartPose = new Pose(54, 14.75, Math.toRadians(270));
     // Same x as redUpStartPose, rotated 180 degrees and placed at the bottom edge start y.
     public static final Pose redDownStartPose = new Pose(
             redUpStartPose.x(),
             FIELD_WIDTH_INCHES - redUpStartPose.y(),
             Math.toRadians(90));
     public static final Pose redGardenIntakePose =
-            new Pose(7.5, 8, Math.toRadians(270));
+            new Pose(10, 30, Math.toRadians(270));
+
+    public static final Pose redGardenIntakeFinalPose =
+            new Pose(10, 20, Math.toRadians(270));
     public static final Pose redParkSetupPose =
             new Pose(18, 46.75, Math.toRadians(0));
     public static final Pose redParkPose =

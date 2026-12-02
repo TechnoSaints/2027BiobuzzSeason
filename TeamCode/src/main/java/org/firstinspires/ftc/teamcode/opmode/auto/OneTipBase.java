@@ -24,7 +24,7 @@ public abstract class OneTipBase extends AllianceAutoOpMode {
         }
 
         bot.setLauncherRpmOverride(3500.0);
-        bot.setTurretAimDegrees(150.0);
+        bot.setTurretAimDegrees(150);
 
         State state = State.WAIT_FOR_FIRST_FLYWHEEL;
         long intakeWaitStartedAt = 0L;
@@ -58,7 +58,7 @@ public abstract class OneTipBase extends AllianceAutoOpMode {
                     case WAIT_AT_GARDEN_INTAKE:
                         if (System.nanoTime() - intakeWaitStartedAt >= INTAKE_WAIT_NANOS) {
                             bot.followPath(
-                                    Paths.redGardenIntakeToUpStart,
+                                    Paths.gardenIntakePoseToGardenIntakeFinal,
                                     false);
                             state = State.MOVE_TO_UP_START;
                         }

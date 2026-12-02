@@ -52,6 +52,14 @@ public class Paths {
                     .linear(
                             FieldConstants.redUpStartPose,
                             FieldConstants.redGardenIntakePose);
+
+    public static final Path gardenIntakePoseToGardenIntakeFinal =
+            new AtomicPath(new Line(
+                    FieldConstants.redGardenIntakePose,
+                    FieldConstants.redGardenIntakeFinalPose))
+                    .linear(
+                            FieldConstants.redGardenIntakePose,
+                            FieldConstants.redGardenIntakeFinalPose);
     public static final Path redGardenIntakeToUpStart =
             new AtomicPath(new Line(
                     FieldConstants.redGardenIntakePose,
