@@ -51,6 +51,7 @@ public class RobotConstants {
         public static final double FLOWER_DOWN_POSITION = 0.32;
 
         public static final String MOTOR_NAME = "intake";
+        public static final String SECOND_MOTOR_NAME = "intake2";
         public static final DcMotorSimple.Direction MOTOR_DIRECTION =
                 DcMotorSimple.Direction.REVERSE;
         public static final double MOTOR_RATED_RPM = 1150.0;
